@@ -1,0 +1,217 @@
+{%- comment -%}
+  sections/zed-featured-kit.liquid
+  ZED — İlk özel ürün tanıtımı (ZED Pilates & Wellness Kit). Warm Beige zemin.
+  Fiyat, stok ve bağlantı yalnızca tema editöründe seçilen gerçek Shopify ürününden gelir.
+  Ürün seçilmezse "Yakında" durumu gösterilir; kutu içeriği kesin ürün listesi olarak gösterilmez.
+{%- endcomment -%}
+
+{%- liquid
+  assign kit = section.settings.product
+  assign kit_image = section.settings.image
+  if kit_image == blank and kit != blank
+    assign kit_image = kit.featured_image
+  endif
+
+  assign eyebrow = section.settings.eyebrow
+  if eyebrow == blank
+    assign eyebrow = 'kit.eyebrow' | t
+  endif
+  assign heading = section.settings.heading
+  if heading == blank
+    if kit != blank
+      assign heading = kit.title
+    else
+      assign heading = 'kit.heading' | t
+    endif
+  endif
+  assign body = section.settings.text
+  if body == blank
+    assign body = 'kit.text' | t
+  endif
+-%}
+
+<section class="zed-kit full-width" aria-labelledby="KitTitle-{{ section.id }}">
+  <div class="zed-kit__grid">
+    <div class="zed-kit__media" data-reveal="mask">
+      {%- if kit_image != blank -%}
+        {{
+          kit_image
+          | image_url: width: 1600
+          | image_tag:
+            class: 'zed-kit__img',
+            loading: 'lazy',
+            widths: '600, 900, 1200, 1600',
+            sizes: '(max-width: 899px) 100vw, 50vw',
+            alt: kit_image.alt | default: heading
+        }}
+      {%- else -%}
+        <div class="zed-kit__placeholder">
+          <img src="{{ 'zed-logo-mark.png' | asset_url }}" alt="" width="188" height="160" loading="lazy" class="zed-kit__placeholder-mark">
+        </div>
+      {%- endif -%}
+    </div>
+
+    <div class="zed-kit__content">
+      <p class="zed-eyebrow" data-reveal>{{ eyebrow | escape_once }}</p>
+      <h2 class="zed-kit__title" id="KitTitle-{{ section.id }}" data-reveal style="--reveal-delay: 100ms">{{ heading | escape_once }}</h2>
+      <p class="zed-kit__text" data-reveal style="--reveal-delay: 200ms">{{ body | escape_once }}</p>
+
+      {%- if kit != blank -%}
+        <p class="zed-kit__price" data-reveal style="--reveal-delay: 300ms">
+          {%- if kit.price_varies -%}
+            {{ 'product.from_price' | t: price: kit.price_min | money }}
+          {%- else -%}
+            {{ kit.price | money }}
+          {%- endif -%}
+          {%- if kit.compare_at_price > kit.price -%}
+            <s>{{ kit.compare_at_price | money }}</s>
+          {%- endif -%}
+          <span class="zed-kit__stock">
+            {%- if kit.available -%}{{ 'product.in_stock' | t }}{%- else -%}{{ 'product.sold_out' | t }}{%- endif -%}
+          </span>
+        </p>
+        <a href="{{ kit.url }}" class="zed-btn zed-btn--primary zed-kit__btn" data-reveal style="--reveal-delay: 400ms">
+          {%- if section.settings.button_label != blank -%}{{ section.settings.button_label | escape }}{%- else -%}{{ 'kit.cta' | t }}{%- endif -%}
+        </a>
+      {%- else -%}
+        <p class="zed-kit__soon" data-reveal style="--reveal-delay: 300ms">{{ 'kit.coming_soon' | t }}</p>
+        <a href="{{ routes.all_products_collection_url }}" class="zed-btn zed-btn--outline zed-kit__btn" data-reveal style="--reveal-delay: 400ms">
+          {{- 'kit.shop_cta' | t -}}
+        </a>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+  .zed-kit {
+    background: var(--color-warm-beige);
+    color: var(--color-charcoal);
+    padding: clamp(4rem, 9vw, 8rem) clamp(1.25rem, 5vw, 5rem);
+  }
+
+  .zed-kit__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: clamp(2.5rem, 7vw, 7rem);
+    align-items: center;
+    max-width: 82rem;
+    margin: 0 auto;
+  }
+
+  .zed-kit__media {
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    background: rgba(255, 243, 230, 0.45);
+  }
+
+  .zed-kit__img,
+  .zed-kit__placeholder {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .zed-kit__placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(160deg, var(--color-ivory), var(--color-blush-cream));
+  }
+
+  .zed-kit__placeholder-mark {
+    width: 30%;
+    height: auto;
+    opacity: 0.18;
+  }
+
+  .zed-kit__content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.25rem;
+    max-width: 30rem;
+  }
+
+  .zed-kit__title {
+    font-size: clamp(2rem, 3.6vw, 3.25rem);
+    color: var(--color-dark-walnut);
+  }
+
+  .zed-kit__text {
+    font-size: 1rem;
+    line-height: 1.75;
+    color: #4a3f35;
+  }
+
+  .zed-kit__price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.75rem;
+    font-size: 1.125rem;
+  }
+
+  .zed-kit__price s {
+    font-size: 0.9375rem;
+    opacity: 0.6;
+  }
+
+  .zed-kit__stock,
+  .zed-kit__soon {
+    font-size: 0.6875rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-chestnut);
+  }
+
+  .zed-kit__btn {
+    margin-top: 0.5rem;
+  }
+
+  @media (max-width: 899px) {
+    .zed-kit__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.kit",
+  "settings": [
+    {
+      "type": "product",
+      "id": "product",
+      "label": "t:labels.kit_product",
+      "info": "t:info.kit_product"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:labels.kit_image"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:labels.label"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:labels.heading"
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "t:labels.hero_text"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "t:labels.button_label"
+    }
+  ],
+  "presets": [{ "name": "t:general.kit" }]
+}
+{% endschema %}

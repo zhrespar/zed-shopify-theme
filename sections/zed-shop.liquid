@@ -1,0 +1,534 @@
+{%- comment -%}
+  sections/zed-shop.liquid — Tüm Ürünler sayfası (koleksiyon şablonu).
+  Her ürün tek bir alışveriş modülü olarak çizilir: solda galeri, sağda başlık,
+  kısa maddeler, renk kartları, fiyat (KDV dahil), teslimat, adet, sepete ekle
+  ve açılır bilgi bölümleri. ?renk=Çilek parametresi ilgili rengi seçili açar.
+{%- endcomment -%}
+
+{%- liquid
+  assign shop_products = collection.products
+  if collection.handle == blank or collection.products_count == 0
+    assign shop_products = collections.all.products
+  endif
+-%}
+
+<div class="zed-shop full-width">
+  <header class="zed-shop__head">
+    <p class="zed-shop__eyebrow">{{ 'shop_page.eyebrow' | t }}</p>
+    <h1 class="zed-shop__title">{{ 'shop_page.title' | t }}</h1>
+  </header>
+
+  {%- for product in shop_products -%}
+    {%- assign current_variant = product.selected_or_first_available_variant -%}
+    {%- assign form_id = 'ZedShopForm-' | append: product.id -%}
+    <article class="zed-buy" data-zed-buy data-product-handle="{{ product.handle }}">
+      {%- comment -%} ── Galeri ── {%- endcomment -%}
+      <div class="zed-buy__gallery">
+        {%- liquid
+          assign sets = 'brown:5,green:5,pink:6,cream:5' | split: ','
+        -%}
+        {%- for variant in product.variants -%}
+          {%- liquid
+            assign vkey = variant.title | handleize
+            case vkey
+              when 'kahverengi', 'kakao'
+                assign set = sets[0]
+              when 'matcha-yesili', 'matcha'
+                assign set = sets[1]
+              when 'pembe', 'cilek'
+                assign set = sets[2]
+              else
+                assign set = sets[3]
+            endcase
+            assign set_parts = set | split: ':'
+            assign set_name = set_parts[0]
+            assign set_count = set_parts[1] | plus: 0
+          -%}
+          <div class="zed-buy__set{% if variant.id == current_variant.id %} is-active{% endif %}" data-buy-set="{{ variant.id }}">
+            <div class="zed-buy__track" data-buy-track>
+              {%- for n in (1..set_count) -%}
+                {%- assign f = 'zed-shop-' | append: set_name | append: '-' | append: n | append: '.webp' -%}
+                <img src="{{ f | asset_url }}" alt="{{ product.title | escape }} – {{ variant.title | escape }} {{ n }}" width="1254" height="1254" class="zed-buy__img" {% unless variant.id == current_variant.id and n == 1 %}loading="lazy"{% endunless %} draggable="false">
+              {%- endfor -%}
+            </div>
+            <button type="button" class="zed-buy__nav zed-buy__nav--prev" data-buy-nav="-1" aria-label="‹">‹</button>
+            <button type="button" class="zed-buy__nav zed-buy__nav--next" data-buy-nav="1" aria-label="›">›</button>
+            <div class="zed-buy__dots" aria-hidden="true">
+              {%- for n in (1..set_count) -%}<span{% if forloop.first %} class="is-active"{% endif %}></span>{%- endfor -%}
+            </div>
+          </div>
+        {%- endfor -%}
+      </div>
+
+      {%- comment -%} ── Bilgi + satın alma ── {%- endcomment -%}
+      <div class="zed-buy__info">
+        <p class="zed-buy__brand">ZED</p>
+        <h2 class="zed-buy__title">{{ product.title }}</h2>
+
+        <ul class="zed-buy__points" role="list">
+          {%- for i in (1..5) -%}
+            {%- assign pk = 'shop_page.point_' | append: i -%}
+            <li>{{ pk | t }}</li>
+          {%- endfor -%}
+        </ul>
+
+        {%- form 'product', product, id: form_id, class: 'zed-buy__form', data-buy-form: '' -%}
+          <input type="hidden" name="id" value="{{ current_variant.id }}" data-buy-variant>
+
+          {%- unless product.has_only_default_variant -%}
+            {%- for option in product.options_with_values -%}
+              <fieldset class="zed-buy__options">
+                <legend>{{ option.name }}: <strong data-buy-option-label>{{ option.selected_value }}</strong></legend>
+                <div class="zed-buy__cards">
+                  {%- for variant in product.variants -%}
+                    {%- assign img_index = forloop.index0 -%}
+                    {%- if variant.featured_image -%}
+                      {%- assign img_index = variant.featured_image.position | minus: 1 -%}
+                    {%- endif -%}
+                    {%- assign swatch = variant.title | downcase -%}
+                    <label class="zed-buy__card">
+                      <input
+                        type="radio"
+                        name="zed-variant-{{ product.id }}"
+                        value="{{ variant.id }}"
+                        data-title="{{ variant.title | escape }}"
+                        data-price="{{ variant.price | money }}"
+                        data-img="{{ img_index }}"
+                        data-available="{{ variant.available }}"
+                        {% if variant.id == current_variant.id %}checked{% endif %}
+                        {% unless variant.available %}disabled{% endunless %}>
+                      <span class="zed-buy__card-body">
+                        <span class="zed-buy__swatch zed-buy__swatch--{{ swatch | handleize }}" aria-hidden="true"></span>
+                        <span class="zed-buy__card-name">{{ variant.title }}</span>
+                        <span class="zed-buy__card-price">{{ variant.price | money }}</span>
+                      </span>
+                    </label>
+                  {%- endfor -%}
+                </div>
+              </fieldset>
+              {%- break -%}
+            {%- endfor -%}
+          {%- endunless -%}
+
+          <div class="zed-buy__price">
+            <span class="zed-buy__amount" data-buy-price>{{ current_variant.price | money }}</span>
+            <span class="zed-buy__free">{{ 'shop_page.free_shipping' | t }}</span>
+            <span class="zed-buy__tax">{{ 'shop_page.tax_included' | t }}</span>
+            <span class="zed-buy__tax zed-buy__secure"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>{{ 'shop_page.secure_payment' | t }}</span>
+          </div>
+
+          <div class="zed-buy__actions">
+            <div class="zed-buy__qty">
+              <button type="button" data-buy-qty="-1" aria-label="{{ 'product.decrease' | t }}">−</button>
+              <input type="number" name="quantity" value="1" min="1" max="10" aria-label="{{ 'product.quantity' | t }}" data-buy-qty-input>
+              <button type="button" data-buy-qty="1" aria-label="{{ 'product.increase' | t }}">+</button>
+            </div>
+            <button type="submit" class="zed-buy__add" data-buy-add {% unless current_variant.available %}disabled{% endunless %}>
+              <span data-buy-add-label>{%- if current_variant.available -%}{{ 'product.add_to_cart' | t }}{%- else -%}{{ 'product.sold_out' | t }}{%- endif -%}</span>
+            </button>
+          </div>
+          <p class="zed-buy__msg" data-buy-msg role="status" hidden></p>
+        {%- endform -%}
+
+        <div class="zed-buy__acc">
+          <details open>
+            <summary>{{ 'shop_page.acc_contents' | t }}</summary>
+            <ul class="zed-buy__parts" role="list">
+              {%- for i in (1..4) -%}
+                {%- assign pk = 'shop_page.part_' | append: i -%}
+                <li>{{ pk | t }}</li>
+              {%- endfor -%}
+            </ul>
+            <p>{{ 'shop_page.colors_text' | t }}</p>
+          </details>
+          <details>
+            <summary>{{ 'shop_page.acc_uses' | t }}</summary>
+            <p>{{ 'shop_page.acc_uses_text' | t }}</p>
+            <a class="zed-buy__world-link" href="{{ pages['zed-dunyasi'].url | default: '/pages/zed-dunyasi' }}#ekipmanlar">{{ 'shop_page.acc_uses_cta' | t }} <span aria-hidden="true">→</span></a>
+          </details>
+          <details>
+            <summary>{{ 'shop_page.acc_shipping' | t }}</summary>
+            <p>{{ 'shop_page.acc_shipping_text' | t }}</p>
+          </details>
+        </div>
+      </div>
+    </article>
+  {%- else -%}
+    <p class="zed-shop__empty">{{ 'shop_page.empty' | t }}</p>
+  {%- endfor -%}
+</div>
+
+<div class="zed-pop" data-buy-pop hidden>
+  <div class="zed-pop__veil" data-pop-close></div>
+  <div class="zed-pop__panel" role="dialog" aria-modal="true" aria-labelledby="ZedPopTitle">
+    <button type="button" class="zed-pop__x" data-pop-close aria-label="{{ 'shop_page.pop_close' | t }}">×</button>
+    <p class="zed-pop__title" id="ZedPopTitle">{{ 'shop_page.pop_title' | t }}</p>
+    <div class="zed-pop__item">
+      <img data-pop-img alt="" width="72" height="72">
+      <div><p class="zed-pop__name" data-pop-name></p><p class="zed-pop__meta" data-pop-meta></p></div>
+    </div>
+    <a class="zed-pop__btn zed-pop__btn--main" href="{{ routes.cart_url }}">{{ 'shop_page.pop_cart' | t }}</a>
+    <button type="button" class="zed-pop__btn" data-pop-close>{{ 'shop_page.pop_continue' | t }}</button>
+  </div>
+</div>
+
+{% stylesheet %}
+  .zed-buy__parts { margin: 0 0 0.75rem; padding: 0; list-style: none; display: grid; gap: 0.4rem; }
+  .zed-buy__parts li { position: relative; padding-left: 1.1rem; font-size: 0.9rem; line-height: 1.5; }
+  .zed-buy__parts li::before { content: ''; position: absolute; left: 0; top: 0.55em; width: 0.35rem; height: 0.35rem; border-radius: 50%; background: var(--color-rosewood); }
+  .zed-buy__world-link {
+    display: inline-flex; align-items: center; gap: 0.4rem; margin-top: 0.25rem;
+    padding: 0.6rem 1.1rem; border-radius: 999px; background: var(--color-dark-walnut); color: var(--color-ivory);
+    font-size: 0.85rem; text-decoration: none; transition: transform 0.2s ease, background 0.2s ease;
+  }
+  .zed-buy__acc .zed-buy__world-link { color: var(--color-ivory, #fbf6ee); margin-bottom: 1.25rem; }
+  .zed-buy__secure { display: inline-flex; align-items: center; gap: .3rem; }
+  .zed-pop { position: fixed; inset: 0; z-index: 1000; }
+  .zed-pop[hidden] { display: none; }
+  .zed-pop__veil { position: absolute; inset: 0; background: rgba(40, 22, 10, .08); animation: zedPopFade .25s ease; }
+  .zed-pop__panel {
+    position: absolute; top: 1rem; right: 1rem; width: min(22rem, calc(100% - 2rem));
+    padding: 1.1rem 1.15rem; border-radius: 20px; color: #3a1e0c;
+    background: rgba(255, 250, 246, .5); -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3);
+    border: 1px solid rgba(255,255,255,.6); box-shadow: 0 24px 60px rgba(58, 30, 12, .22);
+    display: grid; gap: .55rem; width: min(19rem, calc(100% - 2rem)); animation: zedPopIn .35s cubic-bezier(.2,.8,.2,1);
+  }
+  .zed-pop__x { position: absolute; top: .6rem; right: .8rem; border: 0; background: none; font-size: 1.5rem; line-height: 1; color: inherit; cursor: pointer; }
+  .zed-pop__title { margin: 0; font-weight: 600; font-size: 1rem; }
+  .zed-pop__item { display: flex; gap: .875rem; align-items: center; }
+  .zed-pop__item img { width: 60px; height: 60px; object-fit: contain; border-radius: 14px; background: #fff; }
+  .zed-pop__name { margin: 0; font-size: .9375rem; font-weight: 500; }
+  .zed-pop__meta { margin: .2rem 0 0; font-size: .8125rem; opacity: .75; }
+  .zed-pop__btn { display: block; text-align: center; padding: .65rem 1rem; border-radius: 999px; font: inherit; font-size: .9rem; cursor: pointer; text-decoration: none; border: 1px solid #6b3f22; background: transparent; color: #6b3f22; }
+  .zed-pop__btn--main { background: #6b3f22; color: #fbf6ee; }
+  @keyframes zedPopIn { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+  @keyframes zedPopFade { from { opacity: 0; } }
+  .zed-buy__world-link:hover { transform: translateY(-1px); background: var(--color-rosewood); }
+  /* Tüm Ürünler: sayfa ve menü alanı tamamen beyaz, menüde arka plan katmanı yok */
+  body:has(.zed-shop) { background: #ffffff; }
+  body:has(.zed-shop) .site-header::before {
+    background: transparent !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .zed-shop {
+    background: #ffffff;
+    color: var(--color-dark-walnut);
+    padding: calc(var(--header-height, 3.75rem) + clamp(1.5rem, 4vw, 3rem)) clamp(1.25rem, 4vw, 3.5rem) clamp(4rem, 8vw, 6rem);
+  }
+  .zed-shop__head { max-width: 76rem; margin: 0 auto clamp(1.5rem, 3vw, 2.5rem); }
+  .zed-shop__eyebrow { margin: 0 0 0.5rem; font-size: 0.75rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-rosewood); }
+  .zed-shop__title { margin: 0; font-size: clamp(1.75rem, 3.4vw, 2.75rem); font-weight: 500; }
+  .zed-shop__empty { max-width: 76rem; margin: 0 auto; }
+
+  .zed-buy {
+    max-width: 76rem;
+    margin: 0 auto clamp(3rem, 6vw, 5rem);
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: clamp(1.5rem, 4vw, 4rem);
+    align-items: start;
+  }
+
+  /* Galeri */
+  .zed-buy__gallery { position: sticky; top: calc(var(--header-height, 3.75rem) + 1rem); }
+  .zed-buy__set {
+    display: none;
+    position: relative;
+    border-radius: var(--radius-media, 18px);
+    overflow: hidden;
+    background: var(--color-blush-cream);
+  }
+  .zed-buy__set.is-active { display: block; animation: zedBuyFade 0.4s ease; }
+  @keyframes zedBuyFade { from { opacity: 0; } to { opacity: 1; } }
+  .zed-buy__track {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    aspect-ratio: 1 / 1;
+  }
+  .zed-buy__track::-webkit-scrollbar { display: none; }
+  .zed-buy__img {
+    flex: 0 0 100%;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    scroll-snap-align: start;
+    user-select: none;
+  }
+  .zed-buy__nav {
+    position: absolute;
+    top: 50%;
+    translate: 0 -50%;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 250, 243, 0.85);
+    color: var(--color-dark-walnut);
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .zed-buy__nav--prev { left: 0.75rem; }
+  .zed-buy__nav--next { right: 0.75rem; }
+  .zed-buy__dots { position: absolute; left: 0; right: 0; bottom: 0.875rem; display: flex; justify-content: center; gap: 0.4rem; pointer-events: none; }
+  .zed-buy__dots span { width: 0.45rem; height: 0.45rem; border-radius: 50%; background: rgba(88, 47, 14, 0.25); transition: background 0.3s, transform 0.3s; }
+  .zed-buy__dots span.is-active { background: var(--color-dark-walnut); transform: scale(1.25); }
+  @media (hover: none) { .zed-buy__nav { display: none; } }
+
+  /* Bilgi */
+  .zed-buy__brand { margin: 0 0 0.375rem; font-size: 0.75rem; letter-spacing: 0.12em; color: var(--color-stone); }
+  .zed-buy__title { margin: 0 0 1.25rem; font-size: clamp(1.75rem, 3vw, 2.5rem); font-weight: 500; line-height: 1.1; }
+  .zed-buy__points { margin: 0 0 1.75rem; padding: 0; list-style: none; display: grid; gap: 0.5rem; }
+  .zed-buy__points li { position: relative; padding-left: 1.25rem; font-size: 0.9375rem; line-height: 1.55; color: var(--color-charcoal); }
+  .zed-buy__points li::before { content: ''; position: absolute; left: 0; top: 0.55em; width: 0.4rem; height: 0.4rem; border-radius: 50%; background: var(--color-rosewood); }
+
+  .zed-buy__options { margin: 0 0 1.5rem; padding: 0; border: 0; }
+  .zed-buy__options legend { margin-bottom: 0.75rem; font-size: 0.875rem; color: var(--color-chestnut); }
+  .zed-buy__options legend strong { font-weight: 500; color: var(--color-dark-walnut); }
+  .zed-buy__cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.625rem; }
+  .zed-buy__card { position: relative; cursor: pointer; }
+  .zed-buy__card input { position: absolute; opacity: 0; pointer-events: none; }
+  .zed-buy__card-body {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto auto;
+    column-gap: 0.75rem;
+    align-items: center;
+    padding: 0.875rem 1rem;
+    border: 1px solid rgba(88, 47, 14, 0.18);
+    border-radius: 14px;
+    background: var(--color-white);
+    transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+  }
+  .zed-buy__card:hover .zed-buy__card-body { border-color: rgba(88, 47, 14, 0.45); }
+  .zed-buy__card input:checked + .zed-buy__card-body {
+    border-color: var(--color-dark-walnut);
+    box-shadow: 0 0 0 1px var(--color-dark-walnut);
+    background: var(--color-blush-cream);
+  }
+  .zed-buy__card input:focus-visible + .zed-buy__card-body { outline: 2px solid var(--color-rosewood); outline-offset: 2px; }
+  .zed-buy__card input:disabled + .zed-buy__card-body { opacity: 0.45; cursor: not-allowed; }
+  .zed-buy__swatch { grid-row: 1 / 3; width: 1.75rem; height: 1.75rem; border-radius: 50%; border: 1px solid rgba(88, 47, 14, 0.15); background: var(--color-warm-beige); }
+  .zed-buy__swatch--kahverengi, .zed-buy__swatch--kakao { background: #5a3322; }
+  .zed-buy__swatch--matcha-yesili, .zed-buy__swatch--matcha { background: #93a27a; }
+  .zed-buy__swatch--pembe, .zed-buy__swatch--cilek { background: #e3a2aa; }
+  .zed-buy__swatch--krem, .zed-buy__swatch--vanilya { background: #e7dccb; }
+  .zed-buy__card-name { font-size: 0.9375rem; font-weight: 500; }
+  .zed-buy__free { font-size: 0.8125rem; font-weight: 600; letter-spacing: .04em; color: #6b3f22; background: #f6e3e1; padding: .2rem .6rem; border-radius: 999px; }
+  .zed-buy__card-price { font-size: 0.8125rem; color: var(--color-stone); }
+
+  .zed-buy__price { display: flex; align-items: baseline; gap: 0.75rem; margin: 0 0 0.75rem; }
+  .zed-buy__amount { font-size: clamp(1.5rem, 2.4vw, 2rem); font-weight: 500; }
+  .zed-buy__tax { font-size: 0.8125rem; color: var(--color-stone); }
+  .zed-buy__delivery {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    margin: 0 0 1.5rem;
+    padding: 0.875rem 1.125rem;
+    border-radius: 14px;
+    background: var(--color-blush-cream);
+    border: 1px solid rgba(215, 137, 145, 0.35);
+  }
+  .zed-buy__delivery-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    background: var(--color-ivory);
+    color: var(--color-rosewood);
+  }
+  .zed-buy__delivery-text { display: flex; flex-direction: column; gap: 0.125rem; font-size: 0.875rem; line-height: 1.4; color: var(--color-chestnut); }
+  .zed-buy__delivery-text strong { font-weight: 500; color: var(--color-dark-walnut); }
+
+  .zed-buy__actions { display: flex; gap: 0.75rem; }
+  .zed-buy__qty {
+    display: flex;
+    align-items: center;
+    border: 1px solid rgba(88, 47, 14, 0.25);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .zed-buy__qty button { width: 2.5rem; height: 3.25rem; border: 0; background: none; font-size: 1.125rem; color: inherit; cursor: pointer; }
+  .zed-buy__qty input { width: 2.25rem; border: 0; background: none; text-align: center; font: inherit; color: inherit; -moz-appearance: textfield; }
+  .zed-buy__qty input::-webkit-outer-spin-button, .zed-buy__qty input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .zed-buy__add {
+    flex: 1;
+    height: 3.25rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--color-dark-walnut);
+    color: var(--color-ivory);
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+  }
+  .zed-buy__add:hover { background: var(--color-chestnut); }
+  .zed-buy__add:disabled { opacity: 0.5; cursor: not-allowed; }
+  .zed-buy__msg { margin: 0.75rem 0 0; font-size: 0.875rem; color: var(--color-chestnut); }
+  .zed-buy__msg a { color: var(--color-dark-walnut); font-weight: 500; }
+
+  .zed-buy__acc { margin-top: 2rem; border-top: 1px solid rgba(88, 47, 14, 0.14); }
+  .zed-buy__acc details { border-bottom: 1px solid rgba(88, 47, 14, 0.14); }
+  .zed-buy__acc summary {
+    display: flex;
+    justify-content: space-between;
+    padding: 1.125rem 0;
+    font-weight: 500;
+    cursor: pointer;
+    list-style: none;
+  }
+  .zed-buy__acc summary::-webkit-details-marker { display: none; }
+  .zed-buy__acc summary::after { content: '+'; font-weight: 400; }
+  .zed-buy__acc details[open] summary::after { content: '−'; }
+  .zed-buy__acc details > :not(summary) { margin: 0 0 1.25rem; font-size: 0.9375rem; line-height: 1.7; color: var(--color-charcoal); }
+
+  @media (max-width: 600px) {
+    .zed-buy__price { flex-wrap: wrap; align-items: center; gap: 0.4rem 0.5rem; }
+    .zed-buy__amount { flex: 0 0 100%; }
+    .zed-buy__price .zed-buy__tax, .zed-buy__price .zed-buy__free { font-size: 0.75rem; white-space: nowrap; }
+    .zed-buy__price .zed-buy__tax { padding: .2rem .55rem; border-radius: 999px; background: #f4efe8; }
+  }
+  @media (max-width: 899px) {
+    .zed-buy { grid-template-columns: 1fr; }
+    .zed-buy__gallery { position: static; }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  (function () {
+    document.querySelectorAll('[data-zed-buy]').forEach(function (root) {
+      var form = root.querySelector('[data-buy-form]');
+      var idInput = root.querySelector('[data-buy-variant]');
+      var priceEl = root.querySelector('[data-buy-price]');
+      var label = root.querySelector('[data-buy-option-label]');
+      var addBtn = root.querySelector('[data-buy-add]');
+      var addLabel = root.querySelector('[data-buy-add-label]');
+      var msg = root.querySelector('[data-buy-msg]');
+      var sets = root.querySelectorAll('[data-buy-set]');
+      var radios = root.querySelectorAll('input[type="radio"]');
+      var addText = addLabel ? addLabel.textContent : '';
+
+      function showSet(id) {
+        sets.forEach(function (st) {
+          var on = st.getAttribute('data-buy-set') === String(id);
+          st.classList.toggle('is-active', on);
+          if (on) { var tr = st.querySelector('[data-buy-track]'); tr.scrollLeft = 0; }
+        });
+      }
+      sets.forEach(function (st) {
+        var tr = st.querySelector('[data-buy-track]');
+        var dots = st.querySelectorAll('.zed-buy__dots span');
+        tr.addEventListener('scroll', function () {
+          var i = Math.round(tr.scrollLeft / tr.clientWidth);
+          dots.forEach(function (d, k) { d.classList.toggle('is-active', k === i); });
+        }, { passive: true });
+        st.querySelectorAll('[data-buy-nav]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var n = dots.length, i = Math.round(tr.scrollLeft / tr.clientWidth);
+            i = (i + parseInt(b.getAttribute('data-buy-nav'), 10) + n) % n;
+            tr.scrollTo({ left: i * tr.clientWidth, behavior: 'smooth' });
+          });
+        });
+      });
+
+      function select(r) {
+        if (!r) return;
+        r.checked = true;
+        idInput.value = r.value;
+        if (priceEl) priceEl.textContent = r.getAttribute('data-price');
+        if (label) label.textContent = r.getAttribute('data-title');
+        var ok = r.getAttribute('data-available') === 'true';
+        addBtn.disabled = !ok;
+        showSet(r.value);
+        try {
+          var u = new URL(window.location.href);
+          u.searchParams.set('renk', r.getAttribute('data-title'));
+          history.replaceState(null, '', u);
+        } catch (e) {}
+      }
+
+      radios.forEach(function (r) { r.addEventListener('change', function () { select(r); }); });
+
+      // ?renk=Çilek → o renk seçili açılır
+      var wanted = new URLSearchParams(window.location.search).get('renk');
+      if (wanted) {
+        var w = wanted.toLocaleLowerCase('tr');
+        for (var i = 0; i < radios.length; i++) {
+          if (radios[i].getAttribute('data-title').toLocaleLowerCase('tr') === w) { select(radios[i]); break; }
+        }
+      }
+
+      // Adet
+      var qty = root.querySelector('[data-buy-qty-input]');
+      root.querySelectorAll('[data-buy-qty]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var v = Math.min(10, Math.max(1, (parseInt(qty.value, 10) || 1) + parseInt(b.getAttribute('data-buy-qty'), 10)));
+          qty.value = v;
+        });
+      });
+
+      var pop = document.querySelector('[data-buy-pop]');
+      function closePop() { if (pop) pop.hidden = true; document.removeEventListener('keydown', onKey); }
+      function onKey(e) { if (e.key === 'Escape') closePop(); }
+      if (pop && !pop._bound) {
+        pop._bound = true;
+        pop.querySelectorAll('[data-pop-close]').forEach(function (b) { b.addEventListener('click', closePop); });
+      }
+      function openPop(item) {
+        if (!pop) { window.location.href = (window.Shopify && Shopify.routes ? Shopify.routes.root : '/') + 'cart'; return; }
+        if (item) {
+          var img = pop.querySelector('[data-pop-img]');
+          var setEl = root.querySelector('[data-buy-set="' + idInput.value + '"] img');
+          var src = setEl ? (setEl.currentSrc || setEl.src) : item.image;
+          if (src) { img.src = src; img.hidden = false; } else { img.hidden = true; }
+          pop.querySelector('[data-pop-name]').textContent = item.product_title || '';
+          pop.querySelector('[data-pop-meta]').textContent = (item.variant_title ? item.variant_title + ' · ' : '') + '× ' + (item.quantity || 1);
+        }
+        pop.hidden = false;
+        document.addEventListener('keydown', onKey);
+        var c = pop.querySelector('.zed-pop__btn--main'); if (c) c.focus({ preventScroll: true });
+      }
+
+      // Sepete ekle (sayfadan ayrılmadan), sonra sepete yönlendir
+      form.addEventListener('submit', function (e) {
+        if (!window.fetch) return;
+        e.preventDefault();
+        addBtn.disabled = true;
+        fetch((window.Shopify && Shopify.routes ? Shopify.routes.root : '/') + 'cart/add.js', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({ items: [{ id: Number(idInput.value), quantity: Number(qty.value) || 1 }] })
+        }).then(function (r) {
+          if (!r.ok) throw new Error('add');
+          return r.json();
+        }).then(function (it) {
+          document.dispatchEvent(new CustomEvent('zed:cart:changed'));
+          addBtn.disabled = false;
+          openPop(it && it.items ? it.items[0] : it);
+        }).catch(function () {
+          msg.hidden = false;
+          msg.textContent = addBtn.getAttribute('data-error') || 'Bir hata oluştu, lütfen tekrar deneyin.';
+          addBtn.disabled = false;
+          if (addLabel) addLabel.textContent = addText;
+        });
+      });
+    });
+  })();
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "t:general.zed_shop",
+  "settings": []
+}
+{% endschema %}

@@ -1,0 +1,47 @@
+{%- comment -%}
+  sections/page.liquid
+  ZED — Genel sayfa (Hakkımızda, ZED Dünyası, yasal sayfalar vb.).
+{%- endcomment -%}
+
+{%- if page.handle == 'zed-dunyasi' or page.handle == 'zed-world' -%}
+  {% render 'zed-world-body', uid: section.id %}
+{%- elsif page.handle == 'hakkimizda' or page.handle == 'about' -%}
+  {% render 'zed-about-body', uid: section.id, founder_name: section.settings.founder_name %}
+{%- else -%}
+<article class="zed-page zed-page--text full-width">
+  <div class="zed-page__narrow">
+    <h1 class="zed-page__title">{{ page.title | escape }}</h1>
+    <div class="zed-rte">{{ page.content }}</div>
+  </div>
+</article>
+{%- endif -%}
+
+{% stylesheet %}
+  .zed-page__narrow {
+    max-width: 44rem;
+    margin-inline: auto;
+  }
+
+  .zed-page--text .zed-page__title {
+    margin-bottom: 1.5rem;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.page",
+  "settings": [
+    {
+      "type": "text",
+      "id": "founder_name",
+      "label": "t:labels.founder_name",
+      "default": "Zahra Esparghami"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:general.page"
+    }
+  ]
+}
+{% endschema %}

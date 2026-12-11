@@ -1,0 +1,1957 @@
+{%- comment -%}
+  sections/zed-kit-story.liquid
+  ZED Pilates & Wellness Kit — scroll ile ilerleyen ürün hikâyesi (ana sayfa 3. bölüm ve ürün şablonu).
+
+  1) Renk sahnesi: kutu ortada sabit, 3B döner. Scroll ile 4 renk arasında geçilir
+     (Kahverengi → Yeşil → Pembe → Krem): arka plan, kutu, dev kelime, AirPods Max ve
+     her rengin kendi objeleri (kahve, matcha, çilek, vanilya dünyası) değişir.
+  2) Kutunun içinde: 4 parça gerçek 3B model (Three.js) olarak sağdan gelir, ortada durur,
+     sola çıkar; renk seçici modellerin rengini değiştirir, üzerlerinde ZED logosu vardır.
+     WebGL yoksa seçili rengin gerçek parça fotoğrafı gösterilir. Açıklamalar ürün detaylarıdır.
+  3) 3 aylık dönüşüm yolculuğu: kapaktaki takip kareleri scroll ile dolar.
+
+  Fiyat/stok göstermez; bunlar ana ürün bölümünden gerçek Shopify verisiyle gelir.
+  Hareket azaltma açıksa sahneler sabitlenmeden, sade sırayla görünür.
+  Obje fotoğrafları: Unsplash (ücretsiz ticari kullanım lisansı).
+{%- endcomment -%}
+
+{%- liquid
+  assign box_names = 'brown,green,pink,cream' | split: ','
+  assign kit_title = 'kit_story.title' | t
+  if product and product.title != blank
+    assign kit_title = product.title
+  endif
+-%}
+
+<div
+  class="zed-ks full-width"
+  data-kit-story
+  data-logo="{{ 'zed-logo-full.png' | asset_url }}"
+>
+
+  {%- comment -%} ══ 1. RENK SAHNESİ ════════════════════════════════ {%- endcomment -%}
+  <section class="zed-ks-stage" data-ks-stage="intro" data-header-tone="dark" aria-labelledby="KitTitle-{{ section.id }}">
+    <div class="zed-ks-stage__sticky">
+      <div class="zed-ks-words" aria-hidden="true">
+        {%- for c in (1..4) -%}
+          {%- assign wk = 'kit_story.color_' | append: c | append: '_word' -%}
+          <p class="zed-ks-word" data-ks-word="{{ forloop.index0 }}">{{ wk | t }}</p>
+        {%- endfor -%}
+      </div>
+
+      <div class="zed-ks-objects" aria-hidden="true">
+        {%- comment -%}
+          data-set: renk (0 kahve, 1 yeşil, 2 pembe, 3 krem) · data-o: x,y (ekran %, tercih edilen yer), dönüş, dönüş payı · data-d: derinlik
+          data-m: mobilde gösterilecek objelerin yeri (x,y %); yoksa obje mobilde gizlenir.
+          JS objeleri birbirine değmeyecek şekilde yerleştirir; hepsi kutunun ve yazının arkasında kalır.
+          Derinlik formülü (JS): d küçükse küçük, buğulu, düşük kontrastlı (uzakta); d büyükse büyük ve net (yakında).
+          Görseller: Unsplash (ücretsiz ticari lisans), CGTrader ücretsiz 3B modellerden render (kahve çekirdeği, akan çikolata, kruvasan) ve markanın kendi kit fotoğrafları.
+        {%- endcomment -%}
+        {%- comment -%} Kahverengi · kahve çekirdekleri, latte, akan çikolata {%- endcomment -%}
+        <img class="zed-ks-obj" data-set="0" src="{{ 'zed-kit-pods-brown.webp' | asset_url }}" data-o="89,74,-6,8" data-d="1.2" data-m="84,10" style="--w: 12.0vw" alt="" width="820" height="810" loading="lazy">
+        <img class="zed-ks-obj" data-set="0" src="{{ 'zed-kit-b-icedc.webp' | asset_url }}" data-o="88,30,4,-6" data-d="1.05" style="--w: 7.28vw" alt="" width="339" height="700" loading="lazy">
+        <img class="zed-ks-obj" data-set="0" src="{{ 'zed-kit-b-cup1.webp' | asset_url }}" data-o="30,15,-6,5" data-d="0.9" data-m="12,12" style="--w: 5.98vw" alt="" width="515" height="820" loading="lazy">
+        <img class="zed-ks-obj" data-set="0" src="{{ 'zed-kit-b-splash-1.webp' | asset_url }}" data-o="61,88,0,0" data-d="1.05" style="--w: 11.05vw" alt="" width="558" height="720" loading="lazy">
+        <img class="zed-ks-obj" data-set="0" src="{{ 'zed-kit-b-splash-3.webp' | asset_url }}" data-o="13,82,6,0" data-d="0.8" data-m="10,62" style="--w: 8.32vw" alt="" width="470" height="720" loading="lazy">
+        <img class="zed-ks-obj" data-set="0" src="{{ 'zed-kit-b-chocbar.webp' | asset_url }}" data-o="39,86,-14,8" data-d="0.85" style="--w: 7.02vw" alt="" width="600" height="597" loading="lazy">
+        <img class="zed-ks-obj" data-set="0" src="{{ 'zed-kit-b-choc-1.webp' | asset_url }}" data-o="6,34,12,-10" data-d="0.7" style="--w: 4.16vw" alt="" width="284" height="360" loading="lazy">
+        <img class="zed-ks-obj" data-set="0" src="{{ 'zed-kit-b-choc-2.webp' | asset_url }}" data-o="95,52,-10,10" data-d="0.8" style="--w: 4.68vw" alt="" width="360" height="226" loading="lazy">
+        <img class="zed-ks-obj" data-set="0" src="{{ 'zed-kit-obj-croissant-1.webp' | asset_url }}" data-o="10,13,-8,6" data-d="0.95" style="--w: 9.36vw" alt="" width="505" height="315" loading="lazy">
+        <img class="zed-ks-obj" data-set="0" src="{{ 'zed-kit-b-cbean-1.webp' | asset_url }}" data-o="45,22,20,40" data-d="1.15" data-m="50,9" style="--w: 5.1vw" alt="" width="266" height="340" loading="lazy">
+        <img class="zed-ks-obj" data-set="0" src="{{ 'zed-kit-b-cbean-2.webp' | asset_url }}" data-o="72,10,-15,-35" data-d="0.95" data-m="93,40" style="--w: 4.21vw" alt="" width="340" height="299" loading="lazy">
+        <img class="zed-ks-obj" data-set="0" src="{{ 'zed-kit-b-cbean-3.webp' | asset_url }}" data-o="96,13,35,30" data-d="0.7" style="--w: 3.51vw" alt="" width="321" height="340" loading="lazy">
+        <img class="zed-ks-obj" data-set="0" src="{{ 'zed-kit-b-cbean-4.webp' | asset_url }}" data-o="80,50,-30,-40" data-d="0.85" style="--w: 3.86vw" alt="" width="340" height="266" loading="lazy">
+        <img class="zed-ks-obj" data-set="0" src="{{ 'zed-kit-b-cbean-5.webp' | asset_url }}" data-o="96,92,10,25" data-d="0.6" style="--w: 3.33vw" alt="" width="235" height="340" loading="lazy">
+        <img class="zed-ks-obj" data-set="0" src="{{ 'zed-kit-b-cbean-6.webp' | asset_url }}" data-o="52,95,-40,35" data-d="1.0" data-m="30,58" style="--w: 4.56vw" alt="" width="340" height="313" loading="lazy">
+        <img class="zed-ks-obj" data-set="0" src="{{ 'zed-kit-b-cbean-7.webp' | asset_url }}" data-o="27,93,25,-30" data-d="0.75" style="--w: 3.86vw" alt="" width="340" height="337" loading="lazy">
+        <img class="zed-ks-obj" data-set="0" src="{{ 'zed-kit-b-cbean-8.webp' | asset_url }}" data-o="3,58,-20,30" data-d="0.55" data-m="6,40" style="--w: 3.16vw" alt="" width="264" height="340" loading="lazy">
+        <img class="zed-ks-obj" data-set="0" src="{{ 'zed-kit-b-cbean-9.webp' | asset_url }}" data-o="22,40,15,-25" data-d="0.5" style="--w: 2.81vw" alt="" width="340" height="314" loading="lazy">
+        <img class="zed-ks-obj" data-set="0" src="{{ 'zed-kit-b-cbean-10.webp' | asset_url }}" data-o="33,64,-25,30" data-d="0.5" style="--w: 2.98vw" alt="" width="334" height="340" loading="lazy">
+        <img class="zed-ks-obj" data-set="0" src="{{ 'zed-kit-c-latte.webp' | asset_url }}" data-o="43,50,3,-5" data-d="0.85" style="--w: 4.42vw" alt="" width="514" height="700" loading="lazy">
+        <img class="zed-ks-obj" data-set="0" src="{{ 'zed-kit-b-cbean-12.webp' | asset_url }}" data-o="77,92,-5,25" data-d="0.65" data-m="72,58" style="--w: 3.51vw" alt="" width="340" height="309" loading="lazy">
+        <img class="zed-ks-obj" data-set="0" src="{{ 'zed-kit-b-cbean-13.webp' | asset_url }}" data-o="57,6,45,-30" data-d="0.5" style="--w: 2.81vw" alt="" width="332" height="340" loading="lazy">
+        <img class="zed-ks-obj" data-set="0" src="{{ 'zed-kit-b-cbean-14.webp' | asset_url }}" data-o="17,62,-12,20" data-d="0.45" style="--w: 2.64vw" alt="" width="340" height="178" loading="lazy">
+        <img class="zed-ks-obj" data-set="0" src="{{ 'zed-kit-b-cbean-3.webp' | asset_url }}" data-o="86,6,-50,30" data-d="0.45" style="--w: 2.46vw" alt="" width="321" height="340" loading="lazy">
+        <img class="zed-ks-obj" data-set="0" src="{{ 'zed-kit-b-cbean-7.webp' | asset_url }}" data-o="41,73,60,-30" data-d="0.8" style="--w: 3.51vw" alt="" width="340" height="337" loading="lazy">
+        <img class="zed-ks-obj" data-set="0" src="{{ 'zed-kit-b-cbean-1.webp' | asset_url }}" data-o="69,97,80,25" data-d="0.5" style="--w: 2.64vw" alt="" width="266" height="340" loading="lazy">
+        <img class="zed-ks-obj" data-set="0" src="{{ 'zed-kit-b-cbean-2.webp' | asset_url }}" data-o="18,26,70,30" data-d="0.55" style="--w: 2.6vw" alt="" width="340" height="299" loading="lazy">
+        <img class="zed-ks-obj" data-set="0" src="{{ 'zed-kit-b-cbean-5.webp' | asset_url }}" data-o="92,63,-35,-25" data-d="0.6" style="--w: 2.86vw" alt="" width="235" height="340" loading="lazy">
+        <img class="zed-ks-obj" data-set="0" src="{{ 'zed-kit-b-cbean-9.webp' | asset_url }}" data-o="47,78,20,30" data-d="0.65" style="--w: 3.12vw" alt="" width="340" height="314" loading="lazy">
+        <img class="zed-ks-obj" data-set="0" src="{{ 'zed-kit-b-cbean-12.webp' | asset_url }}" data-o="36,34,-60,-30" data-d="0.5" style="--w: 2.47vw" alt="" width="340" height="309" loading="lazy">
+        <img class="zed-ks-obj" data-set="0" src="{{ 'zed-kit-b-cbean-4.webp' | asset_url }}" data-o="64,12,15,25" data-d="0.8" style="--w: 3.38vw" alt="" width="340" height="266" loading="lazy">
+
+        {%- comment -%} Yeşil · matcha, kivi {%- endcomment -%}
+        <img class="zed-ks-obj" data-set="1" src="{{ 'zed-kit-pods-green.webp' | asset_url }}" data-o="89,74,-8,8" data-d="1.2" data-m="84,10" style="--w: 12.0vw" alt="" width="820" height="810" loading="lazy">
+        <img class="zed-ks-obj" data-set="1" src="{{ 'zed-kit-g-matchaA.webp' | asset_url }}" data-o="88,28,-3,-5" data-d="1.05" style="--w: 8.06vw" alt="" width="614" height="700" loading="lazy">
+        <img class="zed-ks-obj" data-set="1" src="{{ 'zed-kit-g-matchaB.webp' | asset_url }}" data-o="29,15,2,5" data-d="0.9" data-m="12,12" style="--w: 6.5vw" alt="" width="538" height="700" loading="lazy">
+        <img class="zed-ks-obj" data-set="1" src="{{ 'zed-kit-g-matchaC.webp' | asset_url }}" data-o="62,89,-5,6" data-d="0.85" style="--w: 4.29vw" alt="" width="253" height="700" loading="lazy">
+        <img class="zed-ks-obj" data-set="1" src="{{ 'zed-kit-g-matcha2.webp' | asset_url }}" data-o="41,86,6,-6" data-d="0.7" style="--w: 3.9vw" alt="" width="146" height="220" loading="lazy">
+        <img class="zed-ks-obj" data-set="1" src="{{ 'zed-kit-g-bowl.webp' | asset_url }}" data-o="10,82,0,8" data-d="0.95" data-m="10,62" style="--w: 9.1vw" alt="" width="560" height="560" loading="lazy">
+        <img class="zed-ks-obj" data-set="1" src="{{ 'zed-kit-g-kiwi-1.webp' | asset_url }}" data-o="11,14,-10,6" data-d="1.0" style="--w: 11.6vw" alt="" width="560" height="265" loading="lazy">
+        <img class="zed-ks-obj" data-set="1" src="{{ 'zed-kit-g-kiwi-2.webp' | asset_url }}" data-o="46,22,15,25" data-d="1.1" data-m="50,9" style="--w: 6.09vw" alt="" width="450" height="460" loading="lazy">
+        <img class="zed-ks-obj" data-set="1" src="{{ 'zed-kit-g-kiwi-3.webp' | asset_url }}" data-o="71,9,-20,-20" data-d="0.8" data-m="93,40" style="--w: 4.93vw" alt="" width="421" height="444" loading="lazy">
+        <img class="zed-ks-obj" data-set="1" src="{{ 'zed-kit-g-kiwi-4.webp' | asset_url }}" data-o="79,52,10,20" data-d="0.85" style="--w: 5.22vw" alt="" width="460" height="428" loading="lazy">
+        <img class="zed-ks-obj" data-set="1" src="{{ 'zed-kit-g-kiwi-5.webp' | asset_url }}" data-o="4,46,-15,-25" data-d="0.6" data-m="6,40" style="--w: 4.35vw" alt="" width="431" height="364" loading="lazy">
+        <img class="zed-ks-obj" data-set="1" src="{{ 'zed-kit-g-kiwi-6.webp' | asset_url }}" data-o="96,92,20,25" data-d="0.6" style="--w: 4.06vw" alt="" width="390" height="371" loading="lazy">
+        <img class="zed-ks-obj" data-set="1" src="{{ 'zed-kit-g-kiwi-7.webp' | asset_url }}" data-o="26,93,-8,-20" data-d="0.75" data-m="72,58" style="--w: 4.64vw" alt="" width="436" height="299" loading="lazy">
+        <img class="zed-ks-obj" data-set="1" src="{{ 'zed-kit-g-kiwi-3.webp' | asset_url }}" data-o="22,44,30,20" data-d="0.5" style="--w: 3.19vw" alt="" width="421" height="444" loading="lazy">
+        <img class="zed-ks-obj" data-set="1" src="{{ 'zed-kit-g-kiwi-5.webp' | asset_url }}" data-o="95,12,40,-20" data-d="0.5" style="--w: 3.19vw" alt="" width="431" height="364" loading="lazy">
+        <img class="zed-ks-obj" data-set="1" src="{{ 'zed-kit-g-avocado-1.webp' | asset_url }}" data-o="52,95,18,12" data-d="1.0" data-m="30,58" style="--w: 5.98vw" alt="" width="469" height="551" loading="lazy">
+        <img class="zed-ks-obj" data-set="1" src="{{ 'zed-kit-g-avocado-2.webp' | asset_url }}" data-o="33,64,-20,-15" data-d="0.55" style="--w: 3.64vw" alt="" width="446" height="550" loading="lazy">
+        <img class="zed-ks-obj" data-set="1" src="{{ 'zed-kit-g-melon-2.webp' | asset_url }}" data-o="95,50,-14,10" data-d="0.7" style="--w: 4.42vw" alt="" width="580" height="587" loading="lazy">
+        <img class="zed-ks-obj" data-set="1" src="{{ 'zed-kit-g-lipstick.webp' | asset_url }}" data-o="43,50,-3,15" data-d="0.8" style="--w: 2.08vw" alt="" width="91" height="200" loading="lazy">
+        <img class="zed-ks-obj" data-set="1" src="{{ 'zed-kit-g-kiwi-6.webp' | asset_url }}" data-o="57,6,-30,20" data-d="0.45" style="--w: 2.61vw" alt="" width="390" height="371" loading="lazy">
+        <img class="zed-ks-obj" data-set="1" src="{{ 'zed-kit-g-kiwi-7.webp' | asset_url }}" data-o="77,92,25,-20" data-d="0.6" style="--w: 3.19vw" alt="" width="436" height="299" loading="lazy">
+
+        {%- comment -%} Pembe · bol çilek {%- endcomment -%}
+        <img class="zed-ks-obj" data-set="2" src="{{ 'zed-kit-pods-pink.webp' | asset_url }}" data-o="89,74,-4,8" data-d="1.2" data-m="84,10" style="--w: 12.0vw" alt="" width="820" height="810" loading="lazy">
+        <img class="zed-ks-obj" data-set="2" src="{{ 'zed-kit-p-pshake.webp' | asset_url }}" data-o="88,28,1,-5" data-d="1.05" style="--w: 7.02vw" alt="" width="513" height="700" loading="lazy">
+        <img class="zed-ks-obj" data-set="2" src="{{ 'zed-kit-p-shake2.webp' | asset_url }}" data-o="29,15,-2,5" data-d="0.85" style="--w: 4.42vw" alt="" width="172" height="334" loading="lazy">
+        <img class="zed-ks-obj" data-set="2" src="{{ 'zed-kit-p-sb-3.webp' | asset_url }}" data-o="11,14,-6,8" data-d="1.0" data-m="12,12" style="--w: 10.73vw" alt="" width="560" height="501" loading="lazy">
+        <img class="zed-ks-obj" data-set="2" src="{{ 'zed-kit-p-sb-11.webp' | asset_url }}" data-o="61,89,4,8" data-d="1.05" style="--w: 9.57vw" alt="" width="560" height="550" loading="lazy">
+        <img class="zed-ks-obj" data-set="2" src="{{ 'zed-kit-p-sb-5.webp' | asset_url }}" data-o="10,82,-4,-8" data-d="0.9" data-m="10,62" style="--w: 8.99vw" alt="" width="560" height="543" loading="lazy">
+        <img class="zed-ks-obj" data-set="2" src="{{ 'zed-kit-p-sb-1.webp' | asset_url }}" data-o="46,22,12,20" data-d="1.1" data-m="50,9" style="--w: 5.22vw" alt="" width="387" height="460" loading="lazy">
+        <img class="zed-ks-obj" data-set="2" src="{{ 'zed-kit-p-sb-9.webp' | asset_url }}" data-o="71,9,-10,-18" data-d="0.85" data-m="93,40" style="--w: 5.22vw" alt="" width="430" height="460" loading="lazy">
+        <img class="zed-ks-obj" data-set="2" src="{{ 'zed-kit-p-sb-6.webp' | asset_url }}" data-o="79,50,16,18" data-d="0.8" style="--w: 3.77vw" alt="" width="337" height="460" loading="lazy">
+        <img class="zed-ks-obj" data-set="2" src="{{ 'zed-kit-p-sb-2.webp' | asset_url }}" data-o="4,47,-14,-20" data-d="0.6" data-m="6,40" style="--w: 2.9vw" alt="" width="274" height="460" loading="lazy">
+        <img class="zed-ks-obj" data-set="2" src="{{ 'zed-kit-p-sb-7.webp' | asset_url }}" data-o="96,92,18,20" data-d="0.65" style="--w: 4.35vw" alt="" width="460" height="376" loading="lazy">
+        <img class="zed-ks-obj" data-set="2" src="{{ 'zed-kit-p-sb-8.webp' | asset_url }}" data-o="27,93,-8,-16" data-d="0.75" data-m="72,58" style="--w: 3.77vw" alt="" width="285" height="460" loading="lazy">
+        <img class="zed-ks-obj" data-set="2" src="{{ 'zed-kit-p-sb-4.webp' | asset_url }}" data-o="22,43,22,18" data-d="0.5" style="--w: 2.75vw" alt="" width="317" height="460" loading="lazy">
+        <img class="zed-ks-obj" data-set="2" src="{{ 'zed-kit-p-sb-10.webp' | asset_url }}" data-o="95,12,30,-18" data-d="0.55" style="--w: 3.48vw" alt="" width="302" height="238" loading="lazy">
+        <img class="zed-ks-obj" data-set="2" src="{{ 'zed-kit-p-straw.webp' | asset_url }}" data-o="52,95,-18,15" data-d="0.95" data-m="30,58" style="--w: 5.51vw" alt="" width="700" height="687" loading="lazy">
+        <img class="zed-ks-obj" data-set="2" src="{{ 'zed-kit-p-slice-1.webp' | asset_url }}" data-o="33,64,10,-15" data-d="0.5" style="--w: 3.19vw" alt="" width="377" height="420" loading="lazy">
+        <img class="zed-ks-obj" data-set="2" src="{{ 'zed-kit-p-slice-2.webp' | asset_url }}" data-o="95,50,-12,12" data-d="0.7" style="--w: 3.48vw" alt="" width="378" height="420" loading="lazy">
+        <img class="zed-ks-obj" data-set="2" src="{{ 'zed-kit-p-sb-6.webp' | asset_url }}" data-o="43,50,-20,18" data-d="0.85" style="--w: 3.19vw" alt="" width="337" height="460" loading="lazy">
+        <img class="zed-ks-obj" data-set="2" src="{{ 'zed-kit-p-sb-2.webp' | asset_url }}" data-o="57,6,25,-20" data-d="0.45" style="--w: 2.32vw" alt="" width="274" height="460" loading="lazy">
+        <img class="zed-ks-obj" data-set="2" src="{{ 'zed-kit-p-cherries3.webp' | asset_url }}" data-o="39,85,-10,10" data-d="0.8" style="--w: 5.98vw" alt="" width="800" height="509" loading="lazy">
+        <img class="zed-ks-obj" data-set="2" src="{{ 'zed-kit-p-cherry.webp' | asset_url }}" data-o="77,92,4,-10" data-d="0.6" style="--w: 2.86vw" alt="" width="274" height="500" loading="lazy">
+        <img class="zed-ks-obj" data-set="2" src="{{ 'zed-kit-p-gloss.webp' | asset_url }}" data-o="16,64,-8,12" data-d="0.5" style="--w: 2.6vw" alt="" width="180" height="120" loading="lazy">
+        <img class="zed-ks-obj" data-set="2" src="{{ 'zed-kit-p-sb-8.webp' | asset_url }}" data-o="86,6,-30,20" data-d="0.45" style="--w: 2.17vw" alt="" width="285" height="460" loading="lazy">
+
+        {%- comment -%} Krem · hindistan cevizi, badem {%- endcomment -%}
+        <img class="zed-ks-obj" data-set="3" src="{{ 'zed-kit-pods-cream.webp' | asset_url }}" data-o="89,74,0,8" data-d="1.2" data-m="84,10" style="--w: 12.0vw" alt="" width="820" height="810" loading="lazy">
+        <img class="zed-ks-obj" data-set="3" src="{{ 'zed-kit-c-latte.webp' | asset_url }}" data-o="88,28,4,-5" data-d="1.05" style="--w: 7.02vw" alt="" width="514" height="700" loading="lazy">
+        <img class="zed-ks-obj" data-set="3" src="{{ 'zed-kit-c-coco-3.webp' | asset_url }}" data-o="11,15,-10,8" data-d="1.0" data-m="12,12" style="--w: 9.1vw" alt="" width="560" height="501" loading="lazy">
+        <img class="zed-ks-obj" data-set="3" src="{{ 'zed-kit-c-coco-1.webp' | asset_url }}" data-o="61,89,0,6" data-d="1.05" style="--w: 9.62vw" alt="" width="500" height="258" loading="lazy">
+        <img class="zed-ks-obj" data-set="3" src="{{ 'zed-kit-c-coco-4.webp' | asset_url }}" data-o="10,82,12,-8" data-d="0.9" data-m="10,62" style="--w: 7.28vw" alt="" width="471" height="560" loading="lazy">
+        <img class="zed-ks-obj" data-set="3" src="{{ 'zed-kit-c-coco-2.webp' | asset_url }}" data-o="30,15,8,10" data-d="0.85" style="--w: 5.72vw" alt="" width="560" height="451" loading="lazy">
+        <img class="zed-ks-obj" data-set="3" src="{{ 'zed-kit-c-coco-5.webp' | asset_url }}" data-o="95,50,-10,15" data-d="0.7" style="--w: 3.64vw" alt="" width="248" height="289" loading="lazy">
+        <img class="zed-ks-obj" data-set="3" src="{{ 'zed-kit-c-almonds.webp' | asset_url }}" data-o="40,87,-6,8" data-d="0.85" style="--w: 7.28vw" alt="" width="700" height="540" loading="lazy">
+        <img class="zed-ks-obj" data-set="3" src="{{ 'zed-kit-c-almond-3.webp' | asset_url }}" data-o="46,22,20,30" data-d="1.1" data-m="50,9" style="--w: 3.12vw" alt="" width="246" height="267" loading="lazy">
+        <img class="zed-ks-obj" data-set="3" src="{{ 'zed-kit-c-almond-4.webp' | asset_url }}" data-o="71,9,-25,-30" data-d="0.85" data-m="93,40" style="--w: 2.6vw" alt="" width="184" height="279" loading="lazy">
+        <img class="zed-ks-obj" data-set="3" src="{{ 'zed-kit-c-almond-1.webp' | asset_url }}" data-o="79,51,35,30" data-d="0.85" style="--w: 2.86vw" alt="" width="202" height="220" loading="lazy">
+        <img class="zed-ks-obj" data-set="3" src="{{ 'zed-kit-c-almond-2.webp' | asset_url }}" data-o="4,46,-15,-25" data-d="0.6" data-m="6,40" style="--w: 1.95vw" alt="" width="143" height="220" loading="lazy">
+        <img class="zed-ks-obj" data-set="3" src="{{ 'zed-kit-c-almond-3.webp' | asset_url }}" data-o="96,92,60,25" data-d="0.6" style="--w: 2.34vw" alt="" width="246" height="267" loading="lazy">
+        <img class="zed-ks-obj" data-set="3" src="{{ 'zed-kit-c-almond-4.webp' | asset_url }}" data-o="27,93,-40,-30" data-d="0.75" data-m="72,58" style="--w: 2.6vw" alt="" width="184" height="279" loading="lazy">
+        <img class="zed-ks-obj" data-set="3" src="{{ 'zed-kit-c-almond-1.webp' | asset_url }}" data-o="22,43,80,25" data-d="0.5" style="--w: 1.82vw" alt="" width="202" height="220" loading="lazy">
+        <img class="zed-ks-obj" data-set="3" src="{{ 'zed-kit-c-almond-2.webp' | asset_url }}" data-o="95,12,20,-25" data-d="0.5" style="--w: 1.82vw" alt="" width="143" height="220" loading="lazy">
+        <img class="zed-ks-obj" data-set="3" src="{{ 'zed-kit-obj-croissant-2.webp' | asset_url }}" data-o="52,95,70,10" data-d="0.95" data-m="30,58" style="--w: 5.46vw" alt="" width="328" height="462" loading="lazy">
+        <img class="zed-ks-obj" data-set="3" src="{{ 'zed-kit-c-almond-3.webp' | asset_url }}" data-o="33,64,-60,30" data-d="0.5" style="--w: 1.95vw" alt="" width="246" height="267" loading="lazy">
+        <img class="zed-ks-obj" data-set="3" src="{{ 'zed-kit-c-almond-1.webp' | asset_url }}" data-o="43,50,15,-25" data-d="0.85" style="--w: 2.47vw" alt="" width="202" height="220" loading="lazy">
+        <img class="zed-ks-obj" data-set="3" src="{{ 'zed-kit-c-almond-4.webp' | asset_url }}" data-o="57,6,40,25" data-d="0.45" style="--w: 1.69vw" alt="" width="184" height="279" loading="lazy">
+        <img class="zed-ks-obj" data-set="3" src="{{ 'zed-kit-c-scrunchie.webp' | asset_url }}" data-o="77,92,-10,10" data-d="0.65" style="--w: 4.42vw" alt="" width="617" height="700" loading="lazy">
+        <img class="zed-ks-obj" data-set="3" src="{{ 'zed-kit-c-bar.webp' | asset_url }}" data-o="16,64,18,-12" data-d="0.5" style="--w: 3.38vw" alt="" width="531" height="600" loading="lazy">
+      </div>
+
+      <div class="zed-ks-box" data-ks-box>
+        {%- for name in box_names -%}
+          {%- assign box_file = 'zed-kit-box-' | append: name | append: '.webp' -%}
+          {%- assign box_file_2x = 'zed-kit-box-' | append: name | append: '-2x.webp' -%}
+          <img
+            class="zed-ks-box__img"
+            data-ks-box-img="{{ forloop.index0 }}"
+            src="{{ box_file | asset_url }}"
+            srcset="{{ box_file | asset_url }} 919w, {{ box_file_2x | asset_url }} 1838w"
+            sizes="(max-width: 899px) min(64vw, 37vh), min(33vw, 30rem, 60vh)"
+            decoding="async"
+            {% if forloop.first %}alt="{{ 'kit_story.box_alt' | t }}" loading="eager" fetchpriority="high"{% else %}alt="" aria-hidden="true" loading="lazy"{% endif %}
+            width="919"
+            height="1100"
+          >
+        {%- endfor -%}
+      </div>
+
+      <div class="zed-ks-copy">
+        {%- for c in (1..4) -%}
+          {%- liquid
+            assign ck = 'kit_story.color_' | append: c
+            assign k_label = ck | append: '_label'
+            assign k_title = ck | append: '_title'
+            assign k_text = ck | append: '_text'
+            assign a = c | minus: 1 | times: 0.25
+            assign b = c | times: 0.25
+            if c == 4
+              assign b = 1.01
+            endif
+          -%}
+          <div class="zed-ks-panel" data-ks-panel="{{ a }},{{ b }}">
+            <p class="zed-ks-eyebrow">0{{ c }} · {{ k_label | t }}</p>
+            {%- if c == 1 -%}
+              <h2 class="zed-ks-title" id="KitTitle-{{ section.id }}">{{ kit_title | escape_once }}</h2>
+              <p class="zed-ks-text">{{ 'kit_story.intro_text' | t }}</p>
+              <p class="zed-ks-colors">{{ 'kit_story.colors_line' | t }}</p>
+            {%- else -%}
+              <h2 class="zed-ks-title">{{ k_title | t }}</h2>
+              <p class="zed-ks-text">{{ k_text | t }}</p>
+              {%- if c == 4 -%}
+                <p class="zed-ks-slogan">{{ 'kit_story.slogan_title' | t }}</p>
+              {%- endif -%}
+            {%- endif -%}
+            {%- assign renk_key = 'kit_story.color_' | append: c | append: '_variant' -%}
+            <a href="{{ routes.all_products_collection_url }}?renk={{ renk_key | t | url_encode }}" class="zed-ks-cta">
+              <span>{{ 'kit_story.cta_shop' | t }}</span>
+              <svg width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M3 9h12M11 5l4 4-4 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+          </div>
+        {%- endfor -%}
+      </div>
+
+      <ol class="zed-ks-swatches" role="list" aria-label="{{ 'kit_story.colors_label' | t }}">
+        {%- for c in (1..4) -%}
+          {%- assign k_label = 'kit_story.color_' | append: c | append: '_label' -%}
+          <li>
+            <button type="button" class="zed-ks-swatch zed-ks-swatch--{{ c }}" data-ks-goto="{{ forloop.index0 }}" aria-label="{{ k_label | t }}">
+              <span aria-hidden="true"></span>
+            </button>
+          </li>
+        {%- endfor -%}
+      </ol>
+    </div>
+  </section>
+
+  {%- comment -%} ══ 2. KUTUNUN İÇİNDE ══════════════════════════════ {%- endcomment -%}
+  <section class="zed-ks-parts" data-ks-stage="parts" data-header-tone="light" aria-labelledby="KitParts-{{ section.id }}">
+    <div class="zed-ks-parts__sticky">
+      <header class="zed-ks-parts__head">
+        <p class="zed-ks-eyebrow">{{ 'kit_story.parts_eyebrow' | t }}</p>
+        <h2 class="zed-ks-parts__heading" id="KitParts-{{ section.id }}">{{ 'kit_story.parts_heading' | t }}</h2>
+      </header>
+
+      {%- for i in (1..4) -%}
+        {%- liquid
+          assign k = 'kit_story.part_' | append: i
+          assign k_word = k | append: '_word'
+          assign k_name = k | append: '_name'
+          assign k_count = k | append: '_count'
+          assign k_text = k | append: '_text'
+          assign k_specs = k | append: '_specs'
+          assign k_use = k | append: '_use'
+          case i
+            when 1
+              assign part_key = 'bands'
+            when 2
+              assign part_key = 'weights'
+            when 3
+              assign part_key = 'ball'
+            else
+              assign part_key = 'sliders'
+          endcase
+          assign specs = k_specs | t | split: '|'
+        -%}
+        <article class="zed-ks-part zed-ks-part--{{ i }}" data-ks-part="{{ forloop.index0 }}">
+          <p class="zed-ks-part__word" aria-hidden="true">{{ k_word | t }}</p>
+          <div class="zed-ks-part__media">
+            {%- for name in box_names -%}
+              {%- assign part_file = 'zed-kit-part-' | append: part_key | append: '-' | append: name | append: '.webp' -%}
+              <img
+                class="zed-ks-part__img"
+                data-c="{{ forloop.index0 }}"
+                src="{{ part_file | asset_url }}"
+                {% if forloop.first %}alt="{{ k_name | t }}"{% else %}alt="" aria-hidden="true"{% endif %}
+                width="900"
+                height="840"
+                decoding="async"
+              >
+            {%- endfor -%}
+          </div>
+          <div class="zed-ks-part__copy">
+            <p class="zed-ks-part__index">0{{ i }} <span>/ 04</span></p>
+            <h3 class="zed-ks-part__name">{{ k_name | t }}</h3>
+            <p class="zed-ks-part__count">{{ k_count | t }}</p>
+            <p class="zed-ks-part__text">{{ k_text | t }}</p>
+            <ul class="zed-ks-specs" role="list">
+              {%- for spec in specs -%}
+                {%- assign pair = spec | split: '::' -%}
+                <li><span>{{ pair[0] | strip }}</span><strong>{{ pair[1] | strip }}</strong></li>
+              {%- endfor -%}
+            </ul>
+            <p class="zed-ks-part__use"><span>{{ 'kit_story.use_label' | t }}</span> {{ k_use | t }}</p>
+          </div>
+        </article>
+      {%- endfor -%}
+
+      <canvas class="zed-ks-3d" data-ks-3d aria-hidden="true"></canvas>
+
+      <div class="zed-ks-parts__foot">
+        <ol class="zed-ks-dots" aria-hidden="true">
+          <li></li><li></li><li></li><li></li>
+        </ol>
+        <div class="zed-ks-picker" role="group" aria-label="{{ 'kit_story.colors_label' | t }}">
+          {%- for c in (1..4) -%}
+            {%- assign k_label = 'kit_story.color_' | append: c | append: '_label' -%}
+            <button
+              type="button"
+              class="zed-ks-swatch zed-ks-swatch--{{ c }}"
+              data-ks-color="{{ forloop.index0 }}"
+              aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"
+              aria-label="{{ k_label | t }}"
+            >
+              <span aria-hidden="true"></span>
+            </button>
+          {%- endfor -%}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="zed-ks-parts-cta" data-header-tone="light">
+    <p class="zed-ks-parts-cta__text">{{ 'kit_story.parts_cta_text' | t }}</p>
+    <a href="{{ routes.all_products_collection_url }}" class="zed-btn zed-btn--primary">{{ 'kit_story.parts_cta' | t }}</a>
+  </div>
+
+  {%- comment -%} ══ 3. 3 AYLIK YOLCULUK ═════════════════════════════ {%- endcomment -%}
+  <section class="zed-ks-journey" data-header-tone="dark" data-ks-journey aria-labelledby="KitJourney-{{ section.id }}">
+    <div class="zed-ks-band" aria-hidden="true">
+      <div class="zed-ks-band__track">
+        {%- for r in (1..2) -%}
+          <span class="zed-ks-band__group">
+            {%- for w in (1..6) -%}
+              {%- assign w_key = 'kit_story.band_' | append: w -%}
+              <span class="zed-ks-band__word">{{ w_key | t }}</span><span class="zed-ks-band__dot"></span>
+            {%- endfor -%}
+          </span>
+        {%- endfor -%}
+      </div>
+    </div>
+    <div class="zed-ks-journey__inner">
+      <header class="zed-ks-journey__head" data-reveal>
+        <p class="zed-ks-eyebrow">{{ 'kit_story.journey_eyebrow' | t }}</p>
+        <h2 class="zed-ks-journey__heading" id="KitJourney-{{ section.id }}">{{ 'kit_story.journey_heading' | t }}</h2>
+        <p class="zed-ks-journey__text">{{ 'kit_story.journey_text' | t }}</p>
+      </header>
+
+      <ol class="zed-ks-months" role="list">
+        {%- for m in (1..3) -%}
+          {%- assign m_key = 'kit_story.month_' | append: m -%}
+          <li class="zed-ks-month" data-reveal style="--reveal-delay: {{ m | times: 120 }}ms">
+            <p class="zed-ks-month__label">{{ 'kit_story.month_label' | t: number: m }}</p>
+            <div class="zed-ks-month__grid" aria-hidden="true">
+              {%- for d in (1..30) -%}<span></span>{%- endfor -%}
+            </div>
+            <p class="zed-ks-month__text">{{ m_key | t }}</p>
+          </li>
+        {%- endfor -%}
+      </ol>
+
+      {%- liquid
+        assign cta_product = section.settings.product
+        if product
+          assign cta_product = blank
+        endif
+      -%}
+      <div class="zed-ks-journey__cta" data-reveal>
+        {%- if cta_product != blank -%}
+          <a href="{{ cta_product.url }}" class="zed-btn zed-btn--light">{{ 'kit.cta' | t }}</a>
+        {%- elsif product == blank -%}
+          <a href="{{ routes.all_products_collection_url }}" class="zed-btn zed-btn--light">{{ 'kit.shop_cta' | t }}</a>
+        {%- endif -%}
+      </div>
+    </div>
+  </section>
+</div>
+
+{% stylesheet %}
+  /* The story starts under the transparent header when it is the first section (product page) */
+  html body main#MainContent:has(> .shopify-section:first-child .zed-ks) {
+    padding-top: 0;
+  }
+
+  .zed-ks {
+    --ks-choc: #3B2418;
+    --ks-cream: #F3E7DC;
+    position: relative;
+    overflow: clip;
+  }
+
+  .zed-ks-eyebrow {
+    margin: 0;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  /* ═══ 1. Renk sahnesi ══════════════════════════════════════════ */
+  .zed-ks-stage {
+    --bg: #3B2418;
+    --bg2: #26160E;
+    --fg: #FFF3E6;
+    --fg-soft: rgba(255, 243, 230, 0.78);
+    --accent: #F6C9CD;
+    position: relative;
+    height: 620vh;
+    background: radial-gradient(120% 90% at 60% 45%, var(--bg) 0%, var(--bg) 40%, var(--bg2) 100%);
+    color: var(--fg);
+  }
+
+  .zed-ks-stage__sticky {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    overflow: hidden;
+    overflow: clip; /* focus inside must not scroll the stage sideways */
+    perspective: 1600px;
+  }
+
+  .zed-ks-words {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .zed-ks-word {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    margin: 0;
+    font-size: clamp(8rem, 22vw, 24rem);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    color: var(--fg);
+    opacity: 0;
+    transform: translate3d(calc(var(--x, 0) * 1px), -50%, 0);
+    will-change: transform, opacity;
+    user-select: none;
+  }
+
+  .zed-ks-objects {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .zed-ks-obj {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--w);
+    height: auto;
+    opacity: 0;
+    will-change: transform, opacity;
+    /* depth: far = blurred, low contrast; near = crisp with a deeper shadow */
+    filter: none;
+    z-index: 1; /* always behind the box (2) and the copy (3) */
+  }
+
+  .zed-ks-box {
+    cursor: pointer;
+    pointer-events: auto;
+    position: absolute;
+    top: 50%;
+    left: 62%;
+    width: min(33vw, 30rem, 60vh);
+    aspect-ratio: 919 / 1100;
+    z-index: 2;
+    transform-style: preserve-3d;
+    transform:
+      translate3d(-50%, calc(-50% + var(--ks-box-y, 0) * 1vh), 0)
+      rotateX(calc(var(--ks-box-rx, 0) * 1deg))
+      rotateY(calc(var(--ks-box-ry, 0) * 1deg))
+      scale(var(--ks-box-s, 1));
+    will-change: transform;
+    backface-visibility: hidden;
+  }
+  .zed-ks-box::before {
+    content: '';
+    position: absolute;
+    left: 12%;
+    right: 12%;
+    bottom: -4%;
+    height: 12%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(10, 5, 2, 0.38), rgba(10, 5, 2, 0));
+    transform: translateZ(-1px);
+    pointer-events: none;
+  }
+
+  .zed-ks-box__img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    opacity: 0;
+    will-change: opacity;
+  }
+
+  .zed-ks-box__img:first-child {
+    opacity: 1;
+  }
+
+  .zed-ks-copy {
+    position: absolute;
+    top: 50%;
+    left: clamp(1.25rem, 6vw, 6rem);
+    width: min(32vw, 29rem);
+    transform: translateY(-50%);
+    z-index: 3;
+  }
+
+  .zed-ks-panel {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+    opacity: 0;
+    transform: translateY(calc(-50% + var(--ks-panel-y, 30) * 1px));
+    will-change: opacity, transform;
+  }
+
+  .zed-ks-cta {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    margin-top: 0.5rem;
+    padding: 0.875rem 1.5rem;
+    border-radius: 999px;
+    background: var(--fg, var(--color-dark-walnut));
+    color: var(--bg, var(--color-ivory));
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: gap 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+  }
+  .zed-ks-cta:hover {
+    gap: 0.95rem;
+    transform: translateY(-2px);
+    box-shadow: 0 10px 28px rgba(46, 42, 38, 0.18);
+  }
+
+  .zed-ks-panel .zed-ks-eyebrow {
+    color: var(--accent);
+  }
+
+  .zed-ks-title {
+    margin: 0;
+    font-size: clamp(2.25rem, 4.2vw, 4rem);
+    font-weight: 500;
+    line-height: 1.08;
+    letter-spacing: -0.01em;
+    color: var(--fg);
+    text-wrap: balance;
+  }
+
+  .zed-ks-text {
+    margin: 0;
+    max-width: 26rem;
+    font-size: clamp(1rem, 1.15vw, 1.0625rem);
+    line-height: 1.75;
+    color: var(--fg-soft);
+  }
+
+  .zed-ks-colors,
+  .zed-ks-slogan {
+    margin: 0;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    color: var(--fg);
+  }
+
+  .zed-ks-swatches {
+    position: absolute;
+    left: 50%;
+    bottom: clamp(1.25rem, 4vh, 2.5rem);
+    display: flex;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    transform: translateX(-50%);
+    z-index: 5;
+  }
+
+  .zed-ks-swatch {
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 50%;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    transition: border-color 0.3s ease, transform 0.3s ease;
+  }
+
+  .zed-ks-swatch span {
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+    background: var(--sw);
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+  }
+
+  .zed-ks-swatch--1 { --sw: #4A2B1F; }
+  .zed-ks-swatch--2 { --sw: #93A27A; }
+  .zed-ks-swatch--3 { --sw: #E3A2AA; }
+  .zed-ks-swatch--4 { --sw: #E9DFD0; }
+
+  .zed-ks-swatch.is-active,
+  .zed-ks-swatch[aria-pressed="true"] {
+    border-color: currentColor;
+    transform: scale(1.08);
+  }
+
+  .zed-ks-swatch:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  /* ═══ 2. Kutunun içinde ════════════════════════════════════════ */
+  .zed-ks-parts {
+    position: relative;
+    height: 520vh;
+    background: var(--ks-cream);
+    color: var(--color-dark-walnut);
+  }
+
+  .zed-ks-parts__sticky {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    overflow: hidden;
+    overflow: clip; /* focus inside must not scroll the stage sideways */
+    perspective: 1400px;
+  }
+
+  .zed-ks-parts__head {
+    position: absolute;
+    top: calc(var(--header-height) + clamp(1rem, 3vh, 2.25rem));
+    left: 0;
+    right: 0;
+    padding: 0 1.25rem;
+    text-align: center;
+    z-index: 3;
+  }
+
+  .zed-ks-parts__head .zed-ks-eyebrow {
+    color: var(--color-chestnut);
+  }
+
+  .zed-ks-parts__heading {
+    margin: 0.6rem 0 0;
+    font-size: clamp(1.625rem, 2.6vw, 2.5rem);
+    font-weight: 500;
+    line-height: 1.15;
+    color: var(--color-dark-walnut);
+  }
+
+  .zed-ks-part {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .zed-ks-part__word {
+    position: absolute;
+    top: 57%;
+    left: 50%;
+    margin: 0;
+    font-size: clamp(6rem, 18vw, 19rem);
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    color: rgba(88, 47, 14, 0.07);
+    transform: translate3d(calc(-50% + var(--t, 0) * -38vw), -50%, 0);
+    opacity: var(--word-o, 0);
+    will-change: transform, opacity;
+    user-select: none;
+  }
+
+  .zed-ks-part__media {
+    position: absolute;
+    top: 57%;
+    left: 66%;
+    width: min(30vw, 27rem, 52vh);
+    transform:
+      translate3d(calc(-50% + var(--t, 0) * -62vw), -50%, 0)
+      rotateY(calc(var(--t, 0) * -38deg))
+      scale(calc(1 - var(--at, 0) * 0.28));
+    opacity: var(--o, 0);
+    z-index: 1;
+    will-change: transform, opacity;
+  }
+
+
+  .zed-ks-part__media img {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: transparent;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Zemin gölgesi: filtre yerine ayrı bir elips (filtre + 3B dönüş bazı tarayıcılarda fotoğrafın arkasında kutu gösteriyordu) */
+  .zed-ks-part__media::after {
+    content: '';
+    position: absolute;
+    left: 14%;
+    right: 14%;
+    bottom: -4%;
+    height: 12%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(58, 30, 12, 0.28), rgba(58, 30, 12, 0));
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .zed-ks-part__copy {
+    position: absolute;
+    top: 57%;
+    left: clamp(1.25rem, 6vw, 6rem);
+    z-index: 5;
+    width: min(34vw, 29rem);
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    opacity: var(--co, 0);
+    transform: translateY(calc(-50% + var(--t, 0) * -40px));
+    will-change: opacity, transform;
+  }
+
+  .zed-ks-part__index {
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    color: var(--color-rosewood);
+  }
+
+  .zed-ks-part__index span {
+    color: var(--color-taupe);
+  }
+
+  .zed-ks-part__name {
+    margin: 0;
+    font-size: clamp(1.75rem, 3vw, 2.75rem);
+    font-weight: 500;
+    line-height: 1.1;
+    color: var(--color-dark-walnut);
+  }
+
+  .zed-ks-part__count {
+    margin: 0;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    color: var(--color-chestnut);
+  }
+
+  .zed-ks-part__text {
+    margin: 0.15rem 0 0;
+    font-size: 0.9375rem;
+    line-height: 1.65;
+    color: var(--color-chestnut);
+  }
+
+  .zed-ks-specs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem 1.25rem;
+    margin: 0.35rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .zed-ks-specs li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+  }
+
+  .zed-ks-specs span {
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-taupe);
+  }
+
+  .zed-ks-specs strong {
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--color-dark-walnut);
+  }
+
+  .zed-ks-part__use {
+    margin: 0.35rem 0 0;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: var(--color-chestnut);
+  }
+
+  .zed-ks-part__use span {
+    font-weight: 500;
+    color: var(--color-dark-walnut);
+  }
+
+  .zed-ks-parts__foot {
+    position: absolute;
+    left: 66%;
+    bottom: clamp(1.25rem, 4vh, 2.5rem);
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    transform: translateX(-50%);
+    z-index: 6;
+  }
+
+  .zed-ks-dots {
+    display: flex;
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .zed-ks-dots li {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: rgba(88, 47, 14, 0.18);
+    transition: background 0.3s ease, transform 0.3s ease;
+  }
+
+  .zed-ks-dots li.is-active {
+    background: var(--color-dark-walnut);
+    transform: scale(1.3);
+  }
+
+  .zed-ks-picker {
+    display: flex;
+    gap: 0.4rem;
+    color: var(--color-dark-walnut);
+  }
+
+  /* ═══ Parça fotoğrafları: seçili rengin gerçek fotoğrafı ════════ */
+  .zed-ks-part__media .zed-ks-part__img {
+    display: none;
+  }
+
+  .zed-ks[data-color="0"] .zed-ks-part__img[data-c="0"],
+  .zed-ks[data-color="1"] .zed-ks-part__img[data-c="1"],
+  .zed-ks[data-color="2"] .zed-ks-part__img[data-c="2"],
+  .zed-ks[data-color="3"] .zed-ks-part__img[data-c="3"],
+  .zed-ks:not([data-color]) .zed-ks-part__img[data-c="0"] {
+    display: block;
+    animation: zed-ks-fade 0.45s ease;
+  }
+
+  @keyframes zed-ks-fade {
+    from { opacity: 0; transform: scale(0.97); }
+    to { opacity: 1; transform: none; }
+  }
+
+  /* ═══ 3B parçalar (WebGL); yoksa yukarıdaki fotoğraflar ═══════ */
+  .zed-ks-3d {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+  }
+
+  .zed-ks.has-3d .zed-ks-3d { opacity: 1; }
+  .zed-ks.has-3d .zed-ks-part__media,
+  .zed-ks.wants-3d .zed-ks-part__media { visibility: hidden; }
+
+  .zed-ks-parts-cta {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.25rem;
+    padding: clamp(2.5rem, 6vw, 4.5rem) 1.25rem clamp(4rem, 8vw, 6rem);
+    background: var(--ks-cream);
+    color: var(--color-dark-walnut);
+    text-align: center;
+  }
+  .zed-ks-parts-cta__text { margin: 0; max-width: 32rem; line-height: 1.7; }
+
+  /* ═══ 3. Yolculuk ══════════════════════════════════════════════ */
+  .zed-ks-journey {
+    background: var(--ks-choc);
+    color: var(--color-ivory);
+    padding: clamp(5rem, 11vw, 9rem) clamp(1.25rem, 5vw, 5rem);
+  }
+
+  /* Sağdan gelip soldan çıkan bant */
+  .zed-ks-band {
+    overflow: hidden;
+    margin: calc(-1 * clamp(5rem, 11vw, 9rem) + clamp(1.5rem, 3vw, 2.5rem)) calc(-1 * clamp(1.25rem, 5vw, 5rem)) clamp(4rem, 8vw, 6rem);
+    padding: clamp(0.9rem, 1.6vw, 1.3rem) 0;
+    border-block: 1px solid rgba(255, 243, 230, 0.14);
+  }
+  .zed-ks-band__track {
+    display: flex;
+    width: max-content;
+    animation: zed-ks-band 38s linear infinite;
+  }
+  .zed-ks-band__group { display: flex; align-items: center; flex-shrink: 0; }
+  .zed-ks-band__word {
+    font-size: clamp(1.6rem, 3.6vw, 3rem);
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--color-ivory);
+  }
+  .zed-ks-band__word:nth-child(4n+3) { color: var(--color-soft-pink); }
+  .zed-ks-band__dot {
+    width: 0.5rem; height: 0.5rem; border-radius: 50%;
+    margin: 0 clamp(1.25rem, 2.6vw, 2.25rem);
+    background: var(--color-caramel);
+    flex-shrink: 0;
+  }
+  @keyframes zed-ks-band { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) { .zed-ks-band__track { animation: none; } }
+
+  .zed-ks-journey__inner {
+    max-width: 76rem;
+    margin: 0 auto;
+  }
+
+  .zed-ks-journey__head {
+    max-width: 40rem;
+    margin: 0 auto clamp(3rem, 6vw, 4.5rem);
+    text-align: center;
+  }
+
+  .zed-ks-journey__head .zed-ks-eyebrow { color: var(--color-soft-pink); }
+
+  .zed-ks-journey__heading {
+    margin: 1rem 0 1.25rem;
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    font-weight: 500;
+    line-height: 1.15;
+    color: var(--color-ivory);
+  }
+
+  .zed-ks-journey__text {
+    margin: 0;
+    line-height: 1.8;
+    color: rgba(255, 243, 230, 0.75);
+  }
+
+  .zed-ks-months {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1rem, 2.5vw, 2rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .zed-ks-month {
+    padding: clamp(1.5rem, 3vw, 2.25rem);
+    border: 1px solid rgba(255, 243, 230, 0.16);
+    border-radius: var(--radius-lg);
+    background: rgba(255, 243, 230, 0.04);
+  }
+
+  .zed-ks-month__label {
+    margin: 0 0 1.25rem;
+    font-size: 1.25rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-align: center;
+  }
+
+  .zed-ks-month__grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0.45rem;
+    max-width: 14rem;
+    margin: 0 auto;
+  }
+
+  .zed-ks-month__grid span {
+    aspect-ratio: 1.25;
+    border: 1px solid rgba(255, 243, 230, 0.35);
+    border-radius: 4px;
+    transition: background 0.35s ease, border-color 0.35s ease, transform 0.35s ease;
+  }
+
+  .zed-ks-month__grid span.is-done {
+    background: var(--color-soft-pink);
+    border-color: var(--color-soft-pink);
+    transform: scale(0.92);
+  }
+
+  .zed-ks-month__text {
+    margin: 1.25rem 0 0;
+    font-size: 0.9375rem;
+    line-height: 1.7;
+    color: rgba(255, 243, 230, 0.72);
+    text-align: center;
+  }
+
+  .zed-ks-journey__cta {
+    margin-top: clamp(2.5rem, 5vw, 3.5rem);
+    text-align: center;
+  }
+
+  .zed-ks-journey__cta:empty { display: none; }
+
+  .zed-btn--light {
+    background: var(--color-ivory);
+    color: var(--color-dark-walnut);
+    border-color: var(--color-ivory);
+  }
+
+  .zed-btn--light:hover {
+    background: var(--color-soft-pink);
+    border-color: var(--color-soft-pink);
+  }
+
+  /* ═══ Mobil ════════════════════════════════════════════════════ */
+  @media (max-width: 899px) {
+    .zed-ks-stage { height: 520vh; }
+
+    .zed-ks-box {
+      top: 36%;
+      left: 50%;
+      width: min(64vw, 37vh);
+    }
+
+    .zed-ks-copy {
+      top: auto;
+      bottom: clamp(4rem, 9vh, 5.5rem);
+      left: 1.25rem;
+      right: 1.25rem;
+      width: auto;
+      height: 14rem;
+      transform: none;
+    }
+
+    .zed-ks-panel {
+      top: auto;
+      bottom: 0;
+      transform: translateY(calc(var(--ks-panel-y, 30) * 1px));
+      gap: 0.65rem;
+    }
+
+    .zed-ks-title { font-size: clamp(1.75rem, 7.6vw, 2.375rem); }
+    .zed-ks-text { font-size: 0.9375rem; line-height: 1.6; }
+
+    .zed-ks-obj { width: calc(var(--w) * 1.6); }
+    .zed-ks-obj:not([data-m]) { display: none; }
+
+    .zed-ks-parts { height: 480vh; }
+
+    .zed-ks-parts__head { top: calc(var(--header-height) + 0.5rem); }
+    .zed-ks-parts__heading { font-size: 1.125rem; line-height: 1.3; max-width: 19rem; margin: 0 auto; }
+
+    .zed-ks-part__word { top: 39%; }
+
+    .zed-ks-part__media {
+      top: 39%;
+      left: 50%;
+      width: min(62vw, 31vh);
+    }
+
+
+    .zed-ks-part__copy {
+      top: auto;
+      bottom: 4.25rem;
+      left: 1.25rem;
+      right: 1.25rem;
+      width: auto;
+      gap: 0.35rem;
+      transform: translateY(calc(var(--t, 0) * -24px));
+    }
+
+    .zed-ks-part__name { font-size: 1.625rem; }
+    .zed-ks-part__text { font-size: 0.875rem; line-height: 1.5; }
+    .zed-ks-specs { gap: 0.35rem 1rem; }
+    .zed-ks-specs strong { font-size: 0.8125rem; }
+    .zed-ks-part__use { display: none; }
+
+    .zed-ks-parts__foot {
+      left: 50%;
+      bottom: 1.25rem;
+    }
+
+    .zed-ks-months { grid-template-columns: 1fr; }
+  }
+
+  /* ═══ Hareket azaltma / JS yok: sabit, sade sıralı düzen ═══════ */
+  .zed-ks:not(.is-animated) .zed-ks-stage,
+  .zed-ks:not(.is-animated) .zed-ks-parts {
+    height: auto;
+  }
+
+  .zed-ks:not(.is-animated) .zed-ks-stage__sticky,
+  .zed-ks:not(.is-animated) .zed-ks-parts__sticky {
+    position: relative;
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 3rem;
+    padding: calc(var(--header-height) + 3rem) clamp(1.25rem, 6vw, 6rem) 5rem;
+  }
+
+  .zed-ks:not(.is-animated) .zed-ks-objects,
+  .zed-ks:not(.is-animated) .zed-ks-words,
+  .zed-ks:not(.is-animated) .zed-ks-part__word,
+  .zed-ks:not(.is-animated) .zed-ks-parts__foot,
+  .zed-ks:not(.is-animated) .zed-ks-swatches,
+  .zed-ks:not(.is-animated) .zed-ks-3d,
+  .zed-ks:not(.is-animated) .zed-ks-box__img:not(:first-child) {
+    display: none;
+  }
+
+  .zed-ks:not(.is-animated) .zed-ks-box,
+  .zed-ks:not(.is-animated) .zed-ks-box__img,
+  .zed-ks:not(.is-animated) .zed-ks-copy,
+  .zed-ks:not(.is-animated) .zed-ks-panel,
+  .zed-ks:not(.is-animated) .zed-ks-parts__head,
+  .zed-ks:not(.is-animated) .zed-ks-part,
+  .zed-ks:not(.is-animated) .zed-ks-part__media,
+  .zed-ks:not(.is-animated) .zed-ks-part__copy {
+    position: relative;
+    inset: auto;
+    top: auto;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    width: auto;
+    height: auto;
+    opacity: 1;
+    transform: none;
+  }
+
+  .zed-ks:not(.is-animated) .zed-ks-box { max-width: 26rem; margin: 0 auto; aspect-ratio: auto; }
+  .zed-ks:not(.is-animated) .zed-ks-copy { display: flex; flex-direction: column; gap: 3rem; }
+  .zed-ks:not(.is-animated) .zed-ks-part { display: grid; gap: 1.5rem; }
+  .zed-ks:not(.is-animated) .zed-ks-part__media { max-width: 22rem; margin: 0 auto; }
+  .zed-ks:not(.is-animated) .zed-ks-part__use { display: block; }
+{% endstylesheet %}
+
+{% javascript %}
+  (function () {
+    var root = document.querySelector('[data-kit-story]');
+    if (!root) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    root.classList.add('is-animated');
+
+    function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+    function lerp(a, b, t) { return a + (b - a) * t; }
+    function ease(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+    function smooth(t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }
+
+    function progress(el) {
+      var r = el.getBoundingClientRect();
+      var span = el.offsetHeight - window.innerHeight;
+      return span > 0 ? clamp(-r.top / span, 0, 1) : 0;
+    }
+
+    // ── Renk paletleri (sahne): zemin, kenar, yazı, vurgu, header tonu ──
+    var THEMES = [
+      { bg: [59, 36, 24], bg2: [38, 22, 14], fg: [255, 243, 230], soft: 0.78, accent: [246, 201, 205], tone: 'dark' },
+      { bg: [225, 233, 205], bg2: [196, 210, 168], fg: [47, 58, 34], soft: 0.82, accent: [94, 110, 66], tone: 'light' },
+      { bg: [248, 220, 223], bg2: [236, 186, 192], fg: [90, 42, 51], soft: 0.82, accent: [190, 92, 108], tone: 'light' },
+      { bg: [245, 237, 226], bg2: [228, 214, 194], fg: [74, 51, 36], soft: 0.82, accent: [168, 131, 94], tone: 'light' }
+    ];
+    function mix(a, b, t) { return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)]; }
+    function setv(el, k, v) {
+      var c = el.__zv || (el.__zv = {});
+      if (c[k] === v) return;
+      c[k] = v;
+      if (k.charAt(0) === '-') el.style.setProperty(k, v); else el.style[k] = v;
+    }
+    function rgb(c, a) { return 'rgba(' + Math.round(c[0]) + ',' + Math.round(c[1]) + ',' + Math.round(c[2]) + ',' + (a == null ? 1 : Math.round(a * 1000) / 1000) + ')'; }
+
+    // ── 1. Renk sahnesi ────────────────────────────────────
+    var stage = root.querySelector('[data-ks-stage="intro"]');
+    var box = root.querySelector('[data-ks-box]');
+    var boxImgs = Array.prototype.slice.call(root.querySelectorAll('[data-ks-box-img]'));
+    var words = Array.prototype.slice.call(root.querySelectorAll('[data-ks-word]'));
+    var swatches = Array.prototype.slice.call(root.querySelectorAll('[data-ks-goto]'));
+    var objs = Array.prototype.map.call(root.querySelectorAll('.zed-ks-obj'), function (el) {
+      var o = el.getAttribute('data-o').split(',').map(Number);
+      var d = Number(el.getAttribute('data-d')) || 1;
+      // Same depth formula for every object
+      var far = clamp((0.85 - d) / 0.4, 0, 1);   // 0 near … 1 far
+      var near = clamp((d - 1.15) / 0.25, 0, 1);
+      el.style.setProperty('--blur', (far * 3 + near * 1.2).toFixed(2) + 'px');
+      el.style.setProperty('--contrast', (1 - far * 0.28).toFixed(2));
+      el.style.setProperty('--sat', (1 - far * 0.3).toFixed(2));
+      el.style.setProperty('--sh', Math.round(10 + d * 20) + 'px');
+      var fl = [];
+      var bl = far * 3 + near * 1.2;
+      if (bl > 0.05) fl.push('blur(' + bl.toFixed(2) + 'px)');
+      if (far > 0) fl.push('contrast(' + (1 - far * 0.28).toFixed(2) + ') saturate(' + (1 - far * 0.3).toFixed(2) + ')');
+      if (d >= 0.8) fl.push('drop-shadow(0 ' + Math.round(10 + d * 20) + 'px ' + Math.round((10 + d * 20) * 1.2) + 'px rgba(10,5,2,0.32))');
+      // Hareketli + ölçeklenen nesnelerde blur/drop-shadow her karede yeniden çizim yaptırıyordu (masaüstü lag) — kapalı
+      el.style.filter = 'none';
+      var m = el.getAttribute('data-m');
+      return {
+        el: el, far: far, d: d, set: Number(el.getAttribute('data-set')) || 0,
+        hx: o[0], hy: o[1], r: o[2], spin: o[3] || 0,
+        m: m ? m.split(',').map(Number) : null,
+        ar: (Number(el.getAttribute('height')) || 1) / (Number(el.getAttribute('width')) || 1),
+        x: 0, y: 0, w: 0, h: 0, on: true, phase: Math.random() * 6.28
+      };
+    });
+
+    // ── Objects: one non-overlapping layout per colour ──
+    // Each object starts at its preferred spot and is pushed apart from the others
+    // (with room for the mouse parallax), out from behind the box, and — when it is
+    // near and crisp — out from behind the copy. A whole colour set then drifts up
+    // together, so objects never cross each other; on the way they pass behind the box.
+    var MOUSE = 26;            // px of mouse parallax per unit depth
+    var copyEl = root.querySelector('.zed-ks-copy');
+    var layoutKey = '';
+    var lastP = 0;
+    var wordW = [];
+
+    function rectOf(cx, cy, w, h) { return { l: cx - w / 2, r: cx + w / 2, t: cy - h / 2, b: cy + h / 2 }; }
+
+    function layoutObjects() {
+      var W = vW || stage.clientWidth, H = vH || window.innerHeight;
+      var key = W + 'x' + H;
+      if (key === layoutKey || !W) return;
+      layoutKey = key;
+      wordW = words.map(function (w) { return w.offsetWidth; });
+      var mobile = W < 900;
+      var rootFs = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      var headerH = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-height')) || 3.75) * rootFs;
+
+      var boxR = rectOf(box.offsetLeft, box.offsetTop, box.offsetWidth * 0.94, box.offsetHeight * 0.96);
+      var copyR;
+      if (mobile) {
+        copyR = { l: copyEl.offsetLeft, r: copyEl.offsetLeft + copyEl.offsetWidth, t: copyEl.offsetTop, b: copyEl.offsetTop + copyEl.offsetHeight };
+      } else {
+        var ph = 0;
+        panels.forEach(function (pn) { ph = Math.max(ph, pn.el.offsetHeight); });
+        copyR = { l: copyEl.offsetLeft - 16, r: copyEl.offsetLeft + copyEl.offsetWidth + 16, t: H / 2 - ph / 2 - 16, b: H / 2 + ph / 2 + 16 };
+      }
+
+      var padPair = 12 + MOUSE * 0.9;   // room for the relative parallax + float
+      var marginX = W * 0.025, top = headerH + 10, bottom = H - 10;
+
+      [0, 1, 2, 3].forEach(function (s) {
+        var list = objs.filter(function (o) {
+          o.on = !mobile || !!o.m;
+          return o.set === s && o.on;
+        });
+        list.forEach(function (o) {
+          o.w = o.el.offsetWidth || 40;
+          o.h = o.w * o.ar;
+          var pos = mobile ? o.m : [o.hx, o.hy];
+          o.x = pos[0] / 100 * W;
+          o.y = pos[1] / 100 * H;
+          o.area = o.w * o.h;
+        });
+
+        for (var it = 0; it < 320; it++) {
+          var moved = false;
+          // 1. objects push each other apart (bigger objects move less)
+          for (var i = 0; i < list.length; i++) {
+            for (var j = i + 1; j < list.length; j++) {
+              var a = list[i], b = list[j];
+              var hw = (a.w + b.w) / 2 * 0.84 + padPair;
+              var hh = (a.h + b.h) / 2 * 0.84 + padPair;
+              var dx = b.x - a.x, dy = b.y - a.y;
+              var ox = hw - Math.abs(dx), oy = hh - Math.abs(dy);
+              if (ox <= 0 || oy <= 0) continue;
+              var wa = b.area / (a.area + b.area);
+              if (ox / hw < oy / hh) {
+                var sx = (dx === 0 ? (i % 2 ? 1 : -1) : (dx > 0 ? 1 : -1)) * (ox + 1);
+                a.x -= sx * wa; b.x += sx * (1 - wa);
+              } else {
+                var sy = (dy === 0 ? (j % 2 ? 1 : -1) : (dy > 0 ? 1 : -1)) * (oy + 1);
+                a.y -= sy * wa; b.y += sy * (1 - wa);
+              }
+              moved = true;
+            }
+          }
+          // 2. keep clear of the box (all objects) and the copy (near objects)
+          list.forEach(function (o) {
+            var hw = o.w * 0.42 + 8, hh = o.h * 0.42 + 8;
+            [boxR, o.d >= 0.8 ? copyR : null].forEach(function (R) {
+              if (!R) return;
+              var pl = o.x + hw - R.l, pr = R.r - (o.x - hw), pt = o.y + hh - R.t, pb = R.b - (o.y - hh);
+              if (pl <= 0 || pr <= 0 || pt <= 0 || pb <= 0) return;
+              var mn = Math.min(pl, pr, pt, pb);
+              if (mn === pl) o.x -= pl; else if (mn === pr) o.x += pr; else if (mn === pt) o.y -= pt; else o.y += pb;
+              moved = true;
+            });
+            // 3. stay inside the frame, off the very edges and below the header
+            var cx = clamp(o.x, marginX + o.w * 0.42, W - marginX - o.w * 0.42);
+            var cy = clamp(o.y, top + o.h * 0.42, bottom - o.h * 0.42);
+            if (cx !== o.x || cy !== o.y) { o.x = cx; o.y = cy; }
+          });
+          if (!moved) break;
+        }
+      });
+    }
+
+    // Mouse parallax (smoothed) + a slow float, while the stage is on screen
+    var mx = 0, my = 0, tmx = 0, tmy = 0, loopId = 0, stageOn = false;
+    window.addEventListener('pointermove', function (e) {
+      if (e.pointerType === 'touch') return;
+      tmx = e.clientX / window.innerWidth * 2 - 1;
+      tmy = e.clientY / window.innerHeight * 2 - 1;
+    }, { passive: true });
+
+    function renderObjects() {
+      var W = vW || stage.clientWidth, H = vH || window.innerHeight;
+      var p = lastP;                       // raw progress: < 0 while the stage scrolls in
+      var span = Math.max(1, stage.offsetHeight - H);
+      var lead = H / span;                 // progress while the stage enters / leaves
+      var now = (window.performance ? performance.now() : Date.now()) / 1000;
+      var F = 0.045;
+      objs.forEach(function (o) {
+        if (!o.on) return;
+        // each set owns the stretch where its colour leads; sets never share the screen
+        var a = (o.set + 0.275) * SEG, b = (o.set + 1.275) * SEG;
+        if (o.set === 0) a = -lead;
+        if (o.set === 3) b = 1 + lead * 0.5;
+        if (p <= a || p >= b) {
+          if (o.shown !== false) { setv(o.el, 'opacity', '0'); setv(o.el, 'visibility', 'hidden'); o.shown = false; }
+          return;
+        }
+        if (o.shown !== true) { setv(o.el, 'visibility', 'visible'); o.shown = true; }
+        var fade = o.set === 0 && p < 0 ? 1 : Math.min(1, (p - a) / F, (b - p) / F);
+        var t = (p - a) / (b - a);         // 0 → 1 across the set's window
+        // The whole set flies through together: it rises from below and leaves at the top,
+        // and shrinks from big (close) to small (far) around the screen centre.
+        // Moving and scaling the set as one keeps every gap, so objects never overlap.
+        var s = lerp(1.32, 0.78, t);
+        var dy = (0.62 - t * 1.24) * H;
+        var cx = W / 2 + (o.x - W / 2) * s;
+        var cy = H / 2 + (o.y - H / 2) * s + dy;
+        var ox = -mx * MOUSE * o.d;
+        var oy = -my * MOUSE * o.d + Math.sin(now * 0.7 + o.phase) * 4 * o.d;
+        var r = o.r + (t - 0.5) * o.spin;
+        setv(o.el, 'opacity', (fade * (1 - o.far * 0.4)).toFixed(3));
+        setv(o.el, 'transform', 'translate3d(' + (cx - o.w / 2 + ox).toFixed(1) + 'px,' + (cy - o.h / 2 + oy).toFixed(1) + 'px,0) rotate(' + r.toFixed(1) + 'deg) scale(' + s.toFixed(3) + ')');
+      });
+    }
+
+    function objLoop() {
+      if (!stageOn) { loopId = 0; return; }
+      mx += (tmx - mx) * 0.06;
+      my += (tmy - my) * 0.06;
+      var k = 0.12;
+      curP += (tgtP - curP) * k;
+      curRaw += (tgtRaw - curRaw) * k;
+      if (Math.abs(tgtRaw - curRaw) < 0.00005) { curP = tgtP; curRaw = tgtRaw; }
+      drawStage();
+      loopId = window.requestAnimationFrame(objLoop);
+    }
+    var warmed = false;
+    function warmImages() {
+      if (warmed) return;
+      warmed = true;
+      objs.map(function (o) { return o.el; }).concat(boxImgs).forEach(function (img) {
+        img.loading = 'eager';
+        if (img.decode) img.decode().catch(function () {});
+      });
+    }
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (en) {
+        if (en[0].isIntersecting) warmImages();
+      }, { rootMargin: '150% 0px' }).observe(stage);
+      new IntersectionObserver(function (en) {
+        stageOn = en[0].isIntersecting;
+        if (stageOn && !loopId) loopId = window.requestAnimationFrame(objLoop);
+      }).observe(stage);
+    }
+    window.addEventListener('resize', function () { layoutKey = ''; });
+    var panels = Array.prototype.map.call(root.querySelectorAll('[data-ks-panel]'), function (el) {
+      var r = el.getAttribute('data-ks-panel').split(',').map(Number);
+      return { el: el, a: r[0], b: r[1] };
+    });
+    var SEG = 0.25;
+
+    swatches.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var i = Number(btn.getAttribute('data-ks-goto'));
+        var top = stage.getBoundingClientRect().top + window.scrollY;
+        var span = stage.offsetHeight - window.innerHeight;
+        window.scrollTo({ top: top + span * (i * SEG + SEG * 0.45), behavior: 'smooth' });
+      });
+    });
+
+    // Scroll only sets a target; the frame loop eases the shown progress towards it,
+    // so colour changes glide instead of jumping with every wheel step.
+    var tgtP = 0, tgtRaw = 0, curP = -1, curRaw = 0, vW = 0, vH = 0;
+    function renderStage() {
+      vW = stage.clientWidth; vH = window.innerHeight;
+      tgtP = progress(stage);
+      tgtRaw = -stage.getBoundingClientRect().top / Math.max(1, stage.offsetHeight - vH); // unclamped
+      if (curP < 0 || !stageOn || Math.abs(tgtRaw - curRaw) > 0.5) { curP = tgtP; curRaw = tgtRaw; drawStage(); }
+    }
+    function drawStage() {
+      var p = curP;
+      var W = vW, H = vH;
+      lastP = curRaw;
+
+      // Colour index: each colour holds around its centre, blends near the segment end
+      var f = clamp(p / SEG - 0.5, 0, 3);
+      var i0 = Math.floor(f), i1 = Math.min(i0 + 1, 3);
+      var bt = i0 === i1 ? 0 : smooth((f - i0 - 0.35) / 0.65);
+      var A = THEMES[i0], B = THEMES[i1];
+      setv(stage, '--bg', rgb(mix(A.bg, B.bg, bt)));
+      setv(stage, '--bg2', rgb(mix(A.bg2, B.bg2, bt)));
+      var fg = mix(A.fg, B.fg, bt);
+      setv(stage, '--fg', rgb(fg));
+      setv(stage, '--fg-soft', rgb(fg, lerp(A.soft, B.soft, bt)));
+      setv(stage, '--accent', rgb(mix(A.accent, B.accent, bt)));
+      var cur = bt < 0.5 ? i0 : i1;
+      if (stage.getAttribute('data-header-tone') !== THEMES[cur].tone) {
+        stage.setAttribute('data-header-tone', THEMES[cur].tone);
+        // let the header re-check its tone against the new background
+        window.requestAnimationFrame(function () { window.dispatchEvent(new Event('scroll')); });
+      }
+      swatches.forEach(function (s, k) { s.classList.toggle('is-active', k === cur); });
+      stage.setAttribute('data-ks-current', String(cur));
+
+      // Box rises in, turns slowly; colour variants cross-fade with a small turn
+      var enter = ease(clamp(p / 0.12, 0, 1));
+      var wobble = Math.sin(bt * Math.PI) * 10;
+      setv(box, '--ks-box-y', lerp(14, 0, enter).toFixed(2));
+      setv(box, '--ks-box-rx', (lerp(26, 6, enter) - p * 4).toFixed(2));
+      setv(box, '--ks-box-ry', (lerp(-14, 12, p) + wobble).toFixed(2));
+      setv(box, '--ks-box-s', (lerp(0.86, 1, enter) - Math.max(0, p - 0.9) * 0.4).toFixed(3));
+      function weight(k) { return k === i0 ? 1 - bt : (k === i1 ? bt : 0); }
+      boxImgs.forEach(function (img, k) { setv(img, 'opacity', weight(k).toFixed(3)); });
+
+      // One giant word per colour: enters from the right while its colour fades in,
+      // crosses the screen during the colour, and leaves on the left as the next one arrives
+      var fRaw = lastP / SEG - 0.5;
+      words.forEach(function (w, k) {
+        var u = k === 0 ? (fRaw + 1.1) / 2.1 : (fRaw - (k - 0.45)) / 1.45;
+        var ww = wordW[k] || W;
+        setv(w, 'opacity', (weight(k) * 0.08).toFixed(3));
+        setv(w, '--x', lerp(W * 0.92, -ww * 0.92, clamp(u, 0, 1)).toFixed(1));
+      });
+
+      // Objects: laid out without overlaps, flying through together with the scroll
+      layoutObjects();
+      renderObjects();
+
+      // Copy panels
+      panels.forEach(function (pn) {
+        var lp = (p - pn.a) / (pn.b - pn.a);
+        var o = 0, y = 30;
+        if (lp > 0 && lp < 1) {
+          var fin = pn.a === 0 ? 1 : clamp(lp / 0.2, 0, 1);
+          var fout = pn.b > 1 ? 1 : clamp((1 - lp) / 0.2, 0, 1);
+          o = Math.min(fin, fout);
+          y = fin < 1 ? (1 - fin) * 30 : -(1 - fout) * 30;
+        } else if (pn.a === 0 && p <= 0) { o = 1; y = 0; }
+        setv(pn.el, 'opacity', o.toFixed(3));
+        setv(pn.el, '--ks-panel-y', y.toFixed(1));
+        setv(pn.el, 'visibility', o < 0.02 ? 'hidden' : 'visible');
+        setv(pn.el, 'pointerEvents', o < 0.5 ? 'none' : 'auto');
+      });
+    }
+
+    // ── 2. Kutunun içinde ──────────────────────────────────
+    var partsStage = root.querySelector('[data-ks-stage="parts"]');
+    var parts = Array.prototype.slice.call(root.querySelectorAll('[data-ks-part]'));
+    var dots = Array.prototype.slice.call(root.querySelectorAll('.zed-ks-dots li'));
+    var partState = parts.map(function () { return { t: 0, o: 0 }; });
+
+    function renderParts() {
+      var p = progress(partsStage);
+      var n = parts.length;
+      var pos = p * (n - 0.001) - 0.5;
+      var active = clamp(Math.round(pos), 0, n - 1);
+
+      parts.forEach(function (el, i) {
+        var t = clamp(pos - i, -1.2, 1.2);
+        var held = Math.abs(t) < 0.2 ? 0 : (t - Math.sign(t) * 0.2) / 0.8;
+        if (i === 0 && pos < 0) held = 0;
+        if (i === n - 1 && pos > n - 1) held = 0;
+        var at = Math.abs(held);
+        var fade = held > 0 ? 1.9 : 1;
+        var op = clamp(1.15 - at * fade, 0, 1);
+        el.style.setProperty('--t', held.toFixed(3));
+        el.style.setProperty('--at', Math.min(at, 1).toFixed(3));
+        el.style.setProperty('--o', op.toFixed(3));
+        el.style.setProperty('--co', clamp(1 - at * 2.4, 0, 1).toFixed(3));
+        el.style.setProperty('--word-o', clamp(1 - at * 1.6, 0, 1).toFixed(3));
+        partState[i].t = held;
+        partState[i].o = op;
+      });
+      dots.forEach(function (d, i) { d.classList.toggle('is-active', i === active); });
+    }
+
+    // ── 2b. Parçalar: gerçek 3B modeller (Three.js; bölüme yaklaşınca yüklenir).
+    //        WebGL yoksa seçili rengin gerçek fotoğrafı gösterilir. ──
+    var setColorway = function () {};
+    var pickers = Array.prototype.slice.call(root.querySelectorAll('[data-ks-color]'));
+    root.setAttribute('data-color', '0');
+    pickers.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var c = btn.getAttribute('data-ks-color');
+        pickers.forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+        root.setAttribute('data-color', c);
+        setColorway(Number(c));
+      });
+    });
+
+    function init3D() {
+      var canvas = root.querySelector('[data-ks-3d]');
+      if (!canvas) return;
+      var probe = document.createElement('canvas');
+      if (!(probe.getContext('webgl2') || probe.getContext('webgl'))) return;
+      // 3B beklenirken yedek fotoğrafları gizle; 3B gelmezse geri göster
+      root.classList.add('wants-3d');
+      function fallback() { if (!root.classList.contains('has-3d')) root.classList.remove('wants-3d'); }
+      var started = false;
+      function start() {
+        if (started) return;
+        started = true;
+        import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js')
+          .then(function (THREE) { build3D(THREE, canvas); })
+          .catch(fallback);
+        window.setTimeout(fallback, 10000);
+      }
+      if ('IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function (en) {
+          if (en[0].isIntersecting) { start(); io.disconnect(); }
+        }, { rootMargin: '150% 0px' });
+        io.observe(partsStage);
+      } else {
+        start();
+      }
+    }
+
+    // Parça renkleri: ana (ağırlık/top/disk), kayış, bantlar koyu→açık, etiket, logo renkleri
+    var COLORWAYS = [
+      { main: '#3e2218', strap: '#2e170f', bands: ['#4a2b1f', '#a8927d', '#e8ddd0'], label: '#cdb6a2', logo: 'rgba(244,232,216,0.92)', labelLogo: '#3b2017' },
+      { main: '#93a27a', strap: '#76855d', bands: ['#5f6d45', '#a3b088', '#ece9da'], label: '#dfe4cf', logo: 'rgba(52,62,38,0.85)', labelLogo: '#3e4a2c' },
+      { main: '#e3a2aa', strap: '#c98690', bands: ['#b25f6d', '#e8adb4', '#f6e6e2'], label: '#f6dadc', logo: 'rgba(92,42,52,0.85)', labelLogo: '#6b3340' },
+      { main: '#e7dccb', strap: '#cfc0aa', bands: ['#b9a78f', '#ddcfba', '#f6efe5'], label: '#efe5d6', logo: 'rgba(74,51,36,0.85)', labelLogo: '#4a3324' }
+    ];
+
+    function build3D(THREE, canvas) {
+      var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.08;
+
+      var scene = new THREE.Scene();
+      var camera = new THREE.PerspectiveCamera(28, 1, 0.1, 100);
+      camera.position.set(0, 0, 9);
+
+      scene.add(new THREE.HemisphereLight(0xfff3e6, 0x6a4a38, 1.2));
+      var key = new THREE.DirectionalLight(0xfff0de, 2.4); key.position.set(3, 5, 6); scene.add(key);
+      var rim = new THREE.DirectionalLight(0xf6c9cd, 1.1); rim.position.set(-5, 3, -4); scene.add(rim);
+      var fillL = new THREE.DirectionalLight(0xffffff, 0.5); fillL.position.set(-4, -2, 5); scene.add(fillL);
+
+      function tex(c) {
+        var t = new THREE.CanvasTexture(c);
+        t.colorSpace = THREE.SRGBColorSpace;
+        t.anisotropy = 8;
+        t.wrapS = t.wrapT = THREE.RepeatWrapping;
+        return t;
+      }
+      function makeCanvas(w, h, base) {
+        var c = document.createElement('canvas'); c.width = w; c.height = h;
+        var g = c.getContext('2d'); g.fillStyle = base; g.fillRect(0, 0, w, h);
+        return c;
+      }
+      function grain(c, amount) {
+        var g = c.getContext('2d'), d = g.getImageData(0, 0, c.width, c.height), px = d.data;
+        for (var i = 0; i < px.length; i += 4) {
+          var n = (Math.random() - 0.5) * amount;
+          px[i] += n; px[i + 1] += n; px[i + 2] += n;
+        }
+        g.putImageData(d, 0, 0);
+        return c;
+      }
+      function knit(base) {
+        var c = makeCanvas(256, 1024, base), g = c.getContext('2d'), i;
+        for (var y = 0; y < c.height; y += 3) {
+          g.fillStyle = y % 6 === 0 ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)';
+          g.fillRect(0, y, c.width, 1.5);
+        }
+        g.lineCap = 'round';
+        for (i = 0; i < 9000; i++) {
+          var x = Math.random() * c.width, yy = Math.random() * c.height, r = 1 + Math.random() * 2.5, a0 = Math.random() * 6.28;
+          g.strokeStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)';
+          g.lineWidth = 0.8;
+          g.beginPath(); g.arc(x, yy, r, a0, a0 + 1.5); g.stroke();
+        }
+        g.fillStyle = 'rgba(0,0,0,0.16)';
+        g.fillRect(0, 0, 10, c.height); g.fillRect(c.width - 10, 0, 10, c.height);
+        g.setLineDash([6, 5]); g.strokeStyle = 'rgba(0,0,0,0.25)'; g.lineWidth = 1.5;
+        g.beginPath(); g.moveTo(16, 0); g.lineTo(16, c.height); g.moveTo(c.width - 16, 0); g.lineTo(c.width - 16, c.height); g.stroke();
+        return c;
+      }
+      function drawLogo(c, img, color, cx, cy, w) {
+        if (!img) return c;
+        var h = w * img.height / img.width;
+        var t = document.createElement('canvas'); t.width = Math.ceil(w); t.height = Math.ceil(h);
+        var tg = t.getContext('2d');
+        tg.drawImage(img, 0, 0, w, h);
+        tg.globalCompositeOperation = 'source-in';
+        tg.fillStyle = color; tg.fillRect(0, 0, t.width, t.height);
+        c.getContext('2d').drawImage(t, cx - w / 2, cy - h / 2);
+        return c;
+      }
+      function ribbed(base) {
+        var c = makeCanvas(256, 256, base), g = c.getContext('2d');
+        for (var y = 0; y < 256; y += 5) {
+          g.fillStyle = 'rgba(0,0,0,0.22)'; g.fillRect(0, y, 256, 2);
+          g.fillStyle = 'rgba(255,255,255,0.06)'; g.fillRect(0, y + 2, 256, 1);
+        }
+        return c;
+      }
+      function blockGeometry(w, h, d, r) {
+        var s = new THREE.Shape(), x = -w / 2, y = -h / 2;
+        s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r);
+        s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r);
+        s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y);
+        var g = new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: true, bevelThickness: 0.07, bevelSize: 0.06, bevelSegments: 6, curveSegments: 12 });
+        g.center();
+        return g;
+      }
+      function loopGeometry(width, len, radius, segs) {
+        var pts = [], half = len / 2, i;
+        var arc = Math.PI * radius, total = 2 * len + 2 * arc;
+        for (i = 0; i < segs; i++) {
+          var s = (i / segs) * total, y, z;
+          if (s < len) { y = -half + s; z = radius; }
+          else if (s < len + arc) { var a = (s - len) / radius; y = half + Math.sin(a) * radius; z = Math.cos(a) * radius; }
+          else if (s < 2 * len + arc) { y = half - (s - len - arc); z = -radius; }
+          else { var b = (s - 2 * len - arc) / radius; y = -half - Math.sin(b) * radius; z = -Math.cos(b) * radius; }
+          pts.push([y, z, s / total]);
+        }
+        pts.push([pts[0][0], pts[0][1], 1]);
+        var pos = [], uv = [], idx = [];
+        pts.forEach(function (p2) {
+          pos.push(-width / 2, p2[0], p2[1], width / 2, p2[0], p2[1]);
+          uv.push(0, p2[2] * 4, 1, p2[2] * 4);
+        });
+        for (i = 0; i < pts.length - 1; i++) {
+          var a0 = i * 2;
+          idx.push(a0, a0 + 2, a0 + 1, a0 + 1, a0 + 2, a0 + 3);
+        }
+        var g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+        g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+        g.setIndex(idx);
+        g.computeVertexNormals();
+        return g;
+      }
+
+      var shadowTex = (function () {
+        var sc = document.createElement('canvas'); sc.width = sc.height = 256;
+        var g = sc.getContext('2d'), grd = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+        grd.addColorStop(0, 'rgba(58,30,12,0.3)'); grd.addColorStop(1, 'rgba(58,30,12,0)');
+        g.fillStyle = grd; g.fillRect(0, 0, 256, 256);
+        return new THREE.CanvasTexture(sc);
+      })();
+
+      function go(logo) {
+        var M = {
+          bands: [0, 1, 2].map(function () { return new THREE.MeshStandardMaterial({ roughness: 0.95, side: THREE.DoubleSide }); }),
+          labels: [0, 1, 2].map(function () { return new THREE.MeshStandardMaterial({ roughness: 0.6 }); }),
+          labelEdge: new THREE.MeshStandardMaterial({ roughness: 0.6 }),
+          silicone: new THREE.MeshPhysicalMaterial({ roughness: 0.8, sheen: 0.4, sheenRoughness: 0.8 }),
+          strap: new THREE.MeshStandardMaterial({ roughness: 0.95 }),
+          decal: new THREE.MeshStandardMaterial({ transparent: true, roughness: 0.7 }),
+          ball: new THREE.MeshPhysicalMaterial({ roughness: 0.62, sheen: 0.5, sheenRoughness: 0.6 }),
+          disc: new THREE.MeshStandardMaterial({ roughness: 0.5 }),
+          discTop: new THREE.MeshStandardMaterial({ roughness: 0.62 })
+        };
+        var cache = {};
+
+        function applyColorway(ci) {
+          var C = COLORWAYS[ci];
+          if (!cache[ci]) {
+            var levels = [3, 2, 1]; // koyu = Sert ●●●, orta = Orta ●●○, açık = Hafif ●○○
+            cache[ci] = {
+              bands: C.bands.map(function (b) { return tex(knit(b)); }),
+              labels: C.bands.map(function (b, k) {
+                var lc = grain(makeCanvas(512, 280, C.label), 8), g = lc.getContext('2d');
+                g.strokeStyle = 'rgba(0,0,0,0.18)'; g.lineWidth = 6; g.strokeRect(14, 14, 484, 252);
+                for (var d = 0; d < 3; d++) {
+                  g.beginPath(); g.arc(214 + d * 42, 78, 13, 0, 6.29);
+                  if (d < levels[k]) { g.fillStyle = C.labelLogo; g.fill(); } else { g.strokeStyle = C.labelLogo; g.lineWidth = 3; g.stroke(); }
+                }
+                drawLogo(lc, logo, C.labelLogo, 256, 178, 150);
+                return tex(lc);
+              }),
+              silicone: tex(grain(makeCanvas(256, 256, C.main), 10)),
+              strap: tex(ribbed(C.strap)),
+              decal: tex(drawLogo(makeCanvas(512, 380, 'rgba(0,0,0,0)'), logo, C.logo, 256, 190, 300)),
+              ball: tex(drawLogo(grain(makeCanvas(2048, 1024, C.main), 14), logo, C.logo, 512, 515, 200)),
+              discTop: tex(drawLogo(grain(makeCanvas(1024, 1024, C.main), 8), logo, C.logo, 512, 512, 300))
+            };
+          }
+          var T = cache[ci];
+          var sheen = new THREE.Color(C.main).offsetHSL(0, 0, 0.15);
+          M.bands.forEach(function (m, k) { m.map = T.bands[k]; m.needsUpdate = true; });
+          M.labels.forEach(function (m, k) { m.map = T.labels[k]; m.needsUpdate = true; });
+          M.labelEdge.color.set(C.label);
+          M.silicone.map = T.silicone; M.silicone.sheenColor = sheen; M.silicone.needsUpdate = true;
+          M.strap.map = T.strap; M.strap.needsUpdate = true;
+          M.decal.map = T.decal; M.decal.needsUpdate = true;
+          M.ball.map = T.ball; M.ball.sheenColor = sheen; M.ball.needsUpdate = true;
+          M.disc.color.set(C.main).offsetHSL(0, 0, -0.04);
+          M.discTop.map = T.discTop; M.discTop.needsUpdate = true;
+        }
+
+        var list = [];
+
+        // 01 · Üçlü kumaş direnç bandı — kapalı halka bantlar + seviye etiketi
+        (function () {
+          var g = new THREE.Group();
+          var geo = loopGeometry(0.8, 2.7, 0.2, 220);
+          [0, 1, 2].forEach(function (k) {
+            var band = new THREE.Group();
+            band.add(new THREE.Mesh(geo, M.bands[k]));
+            var lm = [M.labelEdge, M.labelEdge, M.labelEdge, M.labelEdge, M.labels[k], M.labelEdge];
+            var label = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.36, 0.03), lm);
+            label.position.set(0, -0.95, 0.215);
+            band.add(label);
+            band.position.set((k - 1) * 0.86, (1 - k) * 0.04, -k * 0.12);
+            band.rotation.y = -0.18;
+            g.add(band);
+          });
+          g.rotation.z = -0.05;
+          list.push({ inner: g, rx: -0.15, ry: 0.32 });
+        })();
+
+        // 02 · Bilek ve ayak ağırlıkları — kayış üzerinde segmentli silikon bloklar (1 çift)
+        (function () {
+          var g = new THREE.Group();
+          var bg = blockGeometry(1.0, 0.3, 0.3, 0.12);
+          function cuff(n, withTail) {
+            var c = new THREE.Group();
+            for (var k = 0; k < n; k++) {
+              var b = new THREE.Mesh(bg, M.silicone);
+              b.position.y = -k * 0.46;
+              c.add(b);
+            }
+            var strapLen = (n - 1) * 0.46 + (withTail ? 1.5 : 0.3);
+            var strap = new THREE.Mesh(new THREE.BoxGeometry(0.78, strapLen, 0.04), M.strap);
+            strap.position.set(0, -strapLen / 2 + 0.15, -0.2);
+            c.add(strap);
+            var decal = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.37), M.decal);
+            decal.position.set(0, 0, 0.225);
+            decal.scale.setScalar(0.62);
+            c.add(decal);
+            return c;
+          }
+          var a = cuff(8, true); a.position.set(0.45, 1.25, 0); a.rotation.z = -0.5;
+          var b = cuff(3, false); b.position.set(-0.95, 1.0, 0.2); b.rotation.z = -1.15; b.rotation.y = 0.25;
+          g.add(a); g.add(b);
+          list.push({ inner: g, rx: 0.12, ry: -0.3 });
+        })();
+
+        // 03 · Mini pilates topu — 25 cm, hafif dokulu
+        (function () {
+          var ball = new THREE.Mesh(new THREE.SphereGeometry(1.15, 128, 96), M.ball);
+          var g = new THREE.Group(); g.add(ball);
+          list.push({ inner: g, rx: 0.05, ry: 0, spin: ball });
+        })();
+
+        // 04 · Slider diskleri — 17,5 cm, ince ve düz (1 çift)
+        (function () {
+          var g = new THREE.Group();
+          function disc() {
+            var r = 1, h = 0.075, e = 0.035, pts = [new THREE.Vector2(0, -h / 2), new THREE.Vector2(r - e, -h / 2)];
+            for (var k = 0; k <= 8; k++) {
+              var a2 = -Math.PI / 2 + (k / 8) * Math.PI;
+              pts.push(new THREE.Vector2(r - e + Math.cos(a2) * e, Math.sin(a2) * h / 2));
+            }
+            pts.push(new THREE.Vector2(0, h / 2));
+            var d = new THREE.Group();
+            d.add(new THREE.Mesh(new THREE.LatheGeometry(pts, 128), M.disc));
+            var top = new THREE.Mesh(new THREE.CircleGeometry(r - e - 0.01, 128), M.discTop);
+            top.rotation.x = -Math.PI / 2; top.position.y = h / 2 + 0.002;
+            d.add(top);
+            d.rotation.x = Math.PI / 2;
+            return d;
+          }
+          var back = disc(); back.position.set(-0.55, 0.25, -0.25); g.add(back);
+          var front = disc(); front.position.set(0.35, -0.15, 0.05); g.add(front);
+          list.push({ inner: g, rx: -0.42, ry: 0.22 });
+        })();
+
+        applyColorway(Number(root.getAttribute('data-color')) || 0);
+        setColorway = function (ci) { applyColorway(ci); };
+
+        var models = list.map(function (m) {
+          var outer = new THREE.Group();
+          outer.add(m.inner);
+          var size = new THREE.Box3().setFromObject(m.inner).getSize(new THREE.Vector3());
+          var sh = new THREE.Mesh(new THREE.PlaneGeometry(size.x * 1.1, size.x * 0.28), new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false }));
+          sh.position.set(0, -size.y / 2 - 0.35, -0.4);
+          outer.add(sh);
+          scene.add(outer);
+          return { outer: outer, rx: m.rx, ry: m.ry, spin: m.spin, size: size };
+        });
+        var allMats = [];
+        scene.traverse(function (o) {
+          if (!o.material) return;
+          (Array.isArray(o.material) ? o.material : [o.material]).forEach(function (mt) {
+            if (allMats.indexOf(mt) === -1) { mt.transparent = true; allMats.push(mt); }
+          });
+        });
+
+        var visible = true, raf = 0, w = 0, h = 0, shown = false;
+        function resize() {
+          var cw = canvas.clientWidth, ch = canvas.clientHeight;
+          if (cw !== w || ch !== h) {
+            w = cw; h = ch;
+            renderer.setSize(w, h, false);
+            camera.aspect = w / Math.max(h, 1);
+            camera.updateProjectionMatrix();
+          }
+        }
+
+        function frame(time) {
+          raf = 0;
+          if (!visible) return;
+          resize();
+          var vh = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.z;
+          var vw = vh * camera.aspect;
+          var mobile = window.innerWidth < 900;
+          var cx = mobile ? 0 : (0.66 - 0.5) * vw;
+          var cy = mobile ? (0.5 - 0.385) * vh : (0.5 - 0.55) * vh;
+
+          var maxO = 0;
+          models.forEach(function (m, i) {
+            var st = partState[i], t = st.t, at = Math.min(Math.abs(t), 1);
+            m.outer.visible = st.o > 0.01;
+            if (!m.outer.visible) return;
+            maxO = Math.max(maxO, st.o);
+            var fit = Math.min((mobile ? 0.26 : 0.5) * vh / m.size.y, (mobile ? 0.62 : 0.36) * vw / m.size.x);
+            m.outer.scale.setScalar(fit * (1 - at * 0.25));
+            m.outer.position.set(cx - t * vw * 0.62, cy + Math.sin(time * 0.0011 + i) * 0.05, -at * 1.2);
+            m.outer.rotation.set(m.rx + Math.sin(time * 0.0007 + i) * 0.04, m.ry - t * 1.15 + Math.sin(time * 0.0005 + i * 2) * 0.1, t * 0.18);
+            if (m.spin) m.spin.rotation.y = -t * 2.4;
+          });
+          allMats.forEach(function (mt) { mt.opacity = maxO; });
+
+          renderer.render(scene, camera);
+          if (!shown) { shown = true; root.classList.add('has-3d'); }
+          raf = window.requestAnimationFrame(frame);
+        }
+
+        if ('IntersectionObserver' in window) {
+          new IntersectionObserver(function (en) {
+            visible = en[0].isIntersecting;
+            if (visible && !raf) raf = window.requestAnimationFrame(frame);
+          }).observe(partsStage);
+        }
+        raf = window.requestAnimationFrame(frame);
+      }
+
+      var img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = function () { go(img); };
+      img.onerror = function () { go(null); };
+      img.src = root.getAttribute('data-logo');
+    }
+
+
+    // ── 3. Takip kareleri ──────────────────────────────────
+    var journey = root.querySelector('[data-ks-journey]');
+    var cells = Array.prototype.slice.call(root.querySelectorAll('.zed-ks-month__grid span'));
+    var lastDone = -1;
+
+    function renderJourney() {
+      var r = journey.getBoundingClientRect();
+      var H = window.innerHeight;
+      // starts when the grid is well in view, finishes only after scrolling through it
+      var gEl = root.querySelector('.zed-ks-months'); var g = gEl ? gEl.getBoundingClientRect() : r;
+      var p = clamp((H * 0.8 - g.top) / Math.max(g.height * 0.85, H * 0.6), 0, 1);
+      var done = Math.round(p * cells.length);
+      if (done === lastDone) return;
+      lastDone = done;
+      cells.forEach(function (c, i) { c.classList.toggle('is-done', i < done); });
+    }
+
+    var ticking = false;
+    function update() {
+      ticking = false;
+      renderStage();
+      renderParts();
+      renderJourney();
+    }
+    function onScroll() {
+      if (!ticking) { ticking = true; window.requestAnimationFrame(update); }
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    window.addEventListener('load', update);
+    update();
+  })();
+  (function () {
+    var NAMES = ['Kahverengi', 'Matcha Yeşili', 'Pembe', 'Krem'];
+    document.querySelectorAll('[data-ks-box]').forEach(function (box) {
+      var stage = box.closest('[data-ks-stage]');
+      box.setAttribute('role', 'link');
+      box.setAttribute('tabindex', '0');
+      function go() {
+        var i = parseInt((stage && stage.getAttribute('data-ks-current')) || '0', 10) || 0;
+        window.location.href = '/collections/all?renk=' + encodeURIComponent(NAMES[i] || NAMES[0]);
+      }
+      box.addEventListener('click', go);
+      box.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
+    });
+  })();
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "t:general.kit_story",
+  "settings": [
+    {
+      "type": "product",
+      "id": "product",
+      "label": "t:general.product"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:general.kit_story"
+    }
+  ],
+  "enabled_on": {
+    "templates": ["product", "index"]
+  }
+}
+{% endschema %}

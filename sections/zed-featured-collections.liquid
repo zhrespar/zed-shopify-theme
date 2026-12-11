@@ -1,0 +1,528 @@
+{%- comment -%}
+  sections/zed-featured-collections.liquid
+  ZED Sport Lifestyle — Featured collections: continuous curved carousel.
+  Kartlar sağdan girer, sola doğru akıp çıkar; ortadaki kart önde, kenarlardakiler
+  bir silindirin yüzeyindeymiş gibi döner ve geriye çekilir (JS). JS yoksa veya
+  hareket azaltma açıksa sabit 3'lü ızgara olarak görünür.
+
+  Uses Shopify collection objects via handle settings.
+  Fallback: styled placeholder card when no collection is assigned.
+{%- endcomment -%}
+
+<div class="zed-collections full-width">
+
+  {%- comment -%} ── Section heading ───────────────────────────────── {%- endcomment -%}
+  <div class="zed-collections__header" data-reveal>
+    <h2 class="zed-collections__heading">
+      {%- if section.settings.heading != blank -%}
+        {{- section.settings.heading -}}
+      {%- else -%}
+        {{- 'featured_collections.heading' | t -}}
+      {%- endif -%}
+    </h2>
+    <div class="zed-collections__divider" aria-hidden="true"></div>
+  </div>
+
+  {%- comment -%} ── Cards grid ────────────────────────────────────── {%- endcomment -%}
+  <div class="zed-collections__grid" data-col-carousel data-reveal style="--reveal-delay: 120ms">
+
+    {%- liquid
+      assign worlds = 'brown,green,pink,cream' | split: ','
+      assign fruit_brown = 'zed-kit-b-cbean-1,zed-kit-b-cbean-3,zed-kit-b-cbean-5,zed-kit-b-cbean-7,zed-kit-b-cbean-9' | split: ','
+      assign fruit_green = 'zed-kit-g-kiwi-1,zed-kit-g-kiwi-2,zed-kit-g-kiwi-3,zed-kit-g-kiwi-4,zed-kit-g-kiwi-5' | split: ','
+      assign fruit_pink = 'zed-kit-p-sb-1,zed-kit-p-sb-2,zed-kit-p-sb-3,zed-kit-p-sb-4,zed-kit-p-sb-5' | split: ','
+      assign fruit_cream = 'zed-kit-c-coco-2,zed-kit-c-coco-4,zed-kit-c-coco-1,zed-kit-c-coco-4,zed-kit-c-coco-2' | split: ','
+    -%}
+    {%- for w in worlds -%}
+      {%- assign i = forloop.index -%}
+      {%- assign col_setting = 'collection_' | append: i -%}
+      {%- assign col = section.settings[col_setting] -%}
+      {%- assign img = 'zed-col-' | append: w -%}
+      {%- case w -%}{%- when 'brown' -%}{%- assign renk = 'Kahverengi' -%}{%- when 'green' -%}{%- assign renk = 'Matcha Yeşili' -%}{%- when 'pink' -%}{%- assign renk = 'Pembe' -%}{%- else -%}{%- assign renk = 'Krem' -%}{%- endcase -%}
+      {%- assign t_key = 'featured_collections.world_' | append: w -%}
+      {%- case w -%}
+        {%- when 'brown' -%}{%- assign fruits = fruit_brown -%}
+        {%- when 'green' -%}{%- assign fruits = fruit_green -%}
+        {%- when 'pink' -%}{%- assign fruits = fruit_pink -%}
+        {%- else -%}{%- assign fruits = fruit_cream -%}
+      {%- endcase -%}
+      <a href="{{ routes.all_products_collection_url }}?renk={{ renk | url_encode }}" class="zed-col-card zed-col-card--{{ w }}">
+        <span class="zed-col-card__fruits" aria-hidden="true">
+          {%- for f in fruits -%}
+            <img src="{{ f | append: '.webp' | asset_url }}" alt="" loading="lazy" decoding="async" class="zed-col-card__fruit zed-col-card__fruit--{{ forloop.index }}" width="200" height="200">
+          {%- endfor -%}
+        </span>
+        <div class="zed-col-card__image-wrap">
+          <img
+            src="{{ img | append: '.webp' | asset_url }}"
+            srcset="{{ img | append: '-sm.webp' | asset_url }} 600w, {{ img | append: '.webp' | asset_url }} 900w"
+            sizes="(max-width: 768px) 62vw, 24vw"
+            alt="{{ t_key | t }}" class="zed-col-card__image" loading="lazy" width="900" height="1200">
+          <div class="zed-col-card__overlay" aria-hidden="true"></div>
+        </div>
+        <div class="zed-col-card__content">
+          <p class="zed-col-card__count">{{ 'featured_collections.kit_parts' | t }}</p>
+          <h3 class="zed-col-card__title">{% if col != blank %}{{ col.title }}{% else %}{{ t_key | t }}{% endif %}</h3>
+          <span class="zed-col-card__cta">
+            {{- 'featured_collections.explore' | t -}}
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+              <path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+        </div>
+      </a>
+    {%- endfor -%}
+  </div>
+
+</div>
+
+{% stylesheet %}
+  /* ─── Section container ───────────────────────────────────────── */
+  .zed-collections {
+    padding: var(--space-2xl) var(--page-margin);
+    background: var(--color-soft-pink);
+  }
+
+  /* ─── Header ──────────────────────────────────────────────────── */
+  .zed-collections__header {
+    text-align: center;
+    margin-bottom: var(--space-xl);
+  }
+
+  .zed-collections__heading {
+    font-family: var(--font-heading--family);
+    font-size: clamp(1.75rem, 3.5vw, 3rem);
+    font-weight: 500;
+    color: var(--color-dark-walnut);
+    letter-spacing: -0.02em;
+    margin-bottom: 1.25rem;
+  }
+
+  .zed-collections__divider {
+    width: 2.5rem;
+    height: 1px;
+    background: var(--color-caramel);
+    margin: 0 auto;
+  }
+
+  /* ─── Grid ────────────────────────────────────────────────────── */
+  .zed-collections__grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    max-width: var(--page-width);
+    margin: 0 auto;
+  }
+
+  /* ─── Collection card ─────────────────────────────────────────── */
+  .zed-col-card {
+    display: block;
+    text-decoration: none;
+    color: var(--color-white);
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+    aspect-ratio: 3 / 4;
+  }
+
+  .zed-col-card__image-wrap {
+    position: absolute;
+    inset: 0;
+  }
+
+  .zed-col-card__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    transition: transform var(--transition-slow);
+  }
+
+  .zed-col-card:hover .zed-col-card__image {
+    transform: scale(1.04);
+  }
+
+  /* Placeholder backgrounds */
+  .zed-col-card__image--placeholder,
+  .zed-col-card__placeholder-bg {
+    background: linear-gradient(
+      145deg,
+      var(--color-warm-beige) 0%,
+      var(--color-caramel) 50%,
+      var(--color-chestnut) 100%
+    );
+  }
+
+  .zed-col-card[data-variant="2"] .zed-col-card__placeholder-bg {
+    background: linear-gradient(
+      145deg,
+      var(--color-sage-cream) 0%,
+      var(--color-sage) 50%,
+      var(--color-olive) 100%
+    );
+  }
+
+  .zed-col-card[data-variant="3"] .zed-col-card__placeholder-bg {
+    background: linear-gradient(
+      145deg,
+      var(--color-blush-cream) 0%,
+      var(--color-dusty-rose) 50%,
+      var(--color-rosewood) 100%
+    );
+  }
+
+  /* Gradient overlay */
+  .zed-col-card__overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to top,
+      rgba(46, 42, 38, 0.72) 0%,
+      rgba(46, 42, 38, 0.1) 55%,
+      rgba(46, 42, 38, 0) 100%
+    );
+    transition: opacity var(--transition-base);
+  }
+
+  .zed-col-card:hover .zed-col-card__overlay {
+    opacity: 0.85;
+  }
+
+  /* Card text content */
+  .zed-col-card__content {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 2rem 1.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+  }
+
+  .zed-col-card__count {
+    font-size: 0.6875rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    opacity: 0.65;
+    margin: 0;
+  }
+
+  .zed-col-card__title {
+    font-family: var(--font-heading--family);
+    font-size: clamp(1.3rem, 2.5vw, 1.75rem);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+    margin: 0;
+  }
+
+  .zed-col-card__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    opacity: 0;
+    transform: translateY(4px);
+    transition:
+      opacity var(--transition-base),
+      transform var(--transition-base),
+      gap var(--transition-base);
+    margin-top: 0.5rem;
+  }
+
+  .zed-col-card:hover .zed-col-card__cta {
+    opacity: 1;
+    transform: translateY(0);
+    gap: 0.75rem;
+  }
+
+  .zed-col-card--placeholder {
+    cursor: default;
+    background: rgba(88, 47, 14, 0.04);
+  }
+
+  .zed-col-card__cta--muted {
+    opacity: 0.4 !important;
+  }
+
+  /* ─── Carousel mode (enabled by JS) ───────────────────────────── */
+  .zed-collections {
+    overflow: hidden;
+  }
+
+  .zed-collections__grid.is-carousel {
+    --card-w: clamp(15rem, 24vw, 21rem);
+    display: block;
+    position: relative;
+    max-width: none;
+    height: calc(var(--card-w) * 4 / 3);
+    margin: 0 calc(var(--page-margin) * -1);
+    perspective: 1400px;
+    perspective-origin: 50% 50%;
+  }
+
+  .zed-collections__grid.is-carousel .zed-col-card {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: var(--card-w);
+    margin-left: calc(var(--card-w) / -2);
+    aspect-ratio: 3 / 4;
+    border-radius: var(--radius-media);
+    will-change: transform, opacity;
+    backface-visibility: hidden;
+  }
+
+  /* ─── Kart görseli ayrı kırpılır; meyveler kartın dışına taşabilir ─── */
+  .zed-col-card { overflow: visible; }
+  .zed-col-card__image-wrap { overflow: hidden; border-radius: inherit; }
+  .zed-col-card__content { z-index: 2; }
+
+  .zed-col-card__fruits {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    transform-style: preserve-3d;
+  }
+  .zed-col-card__fruit {
+    position: absolute;
+    width: var(--fs, 30%);
+    height: auto;
+    left: 50%;
+    top: 50%;
+    opacity: 0;
+    transform: translate(-50%, -50%) translateZ(-80px) scale(0.2) rotate(0deg);
+    transition: transform 0.75s cubic-bezier(0.2, 0.9, 0.25, 1.15), opacity 0.4s ease;
+    will-change: transform, opacity;
+  }
+  .zed-col-card__fruit--1 { --fx: -62%;  --fy: -58%; --fr: -24deg; --fs: 34%; }
+  .zed-col-card__fruit--2 { --fx: 64%;   --fy: -38%; --fr: 30deg;  --fs: 28%; transition-delay: 0.05s; }
+  .zed-col-card__fruit--3 { --fx: -66%;  --fy: 34%;  --fr: 18deg;  --fs: 26%; transition-delay: 0.1s; }
+  .zed-col-card__fruit--4 { --fx: 60%;   --fy: 52%;  --fr: -32deg; --fs: 32%; transition-delay: 0.08s; }
+  .zed-col-card__fruit--5 { --fx: 8%;    --fy: -74%; --fr: 40deg;  --fs: 22%; transition-delay: 0.13s; }
+
+  .zed-col-card:hover .zed-col-card__fruit,
+  .zed-col-card:focus-visible .zed-col-card__fruit,
+  .zed-col-card.is-center .zed-col-card__fruit {
+    opacity: 1;
+    transform: translate(calc(-50% + var(--fx) * 2.2), calc(-50% + var(--fy) * 1.6)) translateZ(60px) scale(1) rotate(var(--fr));
+    animation: zed-col-float 3.2s ease-in-out 0.8s infinite;
+  }
+  @keyframes zed-col-float {
+    50% { translate: 0 -8px; rotate: 6deg; }
+  }
+
+  /* ─── Responsive ──────────────────────────────────────────────── */
+  @media (max-width: 1024px) {
+    .zed-collections__grid {
+      gap: 1rem;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .zed-col-card__fruit { --fs: 20%; }
+    .zed-col-card.is-center .zed-col-card__fruit {
+      transform: translate(calc(-50% + var(--fx) * 3.6), calc(-50% + var(--fy) * 3.1)) translateZ(60px) scale(1) rotate(var(--fr));
+    }
+    .zed-collections {
+      padding: var(--space-xl) var(--page-margin);
+    }
+
+    .zed-collections__grid {
+      grid-template-columns: 1fr;
+      max-width: 440px;
+    }
+
+    .zed-col-card {
+      aspect-ratio: 4 / 3;
+    }
+
+    .zed-col-card__cta {
+      opacity: 0.75;
+      transform: translateY(0);
+    }
+
+    .zed-collections__grid.is-carousel {
+      --card-w: 62vw;
+      max-width: none;
+    }
+
+    .zed-collections__grid.is-carousel .zed-col-card {
+      aspect-ratio: 3 / 4;
+    }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  (function () {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    document.querySelectorAll('[data-col-carousel]').forEach(function (track) {
+      var originals = Array.prototype.slice.call(track.children);
+      if (!originals.length) return;
+
+      // Clone the set until there are enough cards to fill a ring
+      var cards = originals.slice();
+      while (cards.length < 9) {
+        originals.forEach(function (card) {
+          var clone = card.cloneNode(true);
+          clone.setAttribute('aria-hidden', 'true');
+          clone.setAttribute('tabindex', '-1');
+          clone.querySelectorAll('a, button').forEach(function (el) { el.setAttribute('tabindex', '-1'); });
+          if (clone.tagName === 'A') clone.setAttribute('tabindex', '-1');
+          track.appendChild(clone);
+          cards.push(clone);
+        });
+      }
+
+      track.classList.add('is-carousel');
+
+      var SPEED = 38;        // px per second, right → left
+      var GAP = 28;          // px between cards along the arc
+      var offset = 0;
+      var paused = false;
+      var visible = true;
+      var last = 0;
+      var raf = 0;
+      var lastY = window.scrollY;
+      var push = 0;
+      // Sayfa kaydırması kartları yalnızca dokunmatikte iter; bilgisayarda bu takılmaya yol açıyordu
+      if (!window.matchMedia('(hover: hover)').matches) {
+        window.addEventListener('scroll', function () {
+          var y = window.scrollY; push += (y - lastY) * 0.9; lastY = y; start();
+        }, { passive: true });
+      }
+      // Mouse sağa-sola: kartlar imleçle birlikte kayar; yatay tekerlek/trackpad de aynı
+      var host = track.parentElement;
+      var lastX = null;
+      host.addEventListener('mousemove', function (e) {
+        if (!e.target.closest('.zed-col-card')) { lastX = null; return; }
+        if (lastX !== null) { push -= (e.clientX - lastX) * 1.1; start(); }
+        lastX = e.clientX;
+      });
+      host.addEventListener('mouseleave', function () { lastX = null; });
+      host.addEventListener('wheel', function (e) {
+        if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { push += e.deltaX; start(); }
+      }, { passive: true });
+
+      var total0 = 1;
+      var noHover = !window.matchMedia('(hover: hover)').matches;
+      var cardW = 0, halfW = 1;
+      function measure() { cardW = cards[0].offsetWidth; halfW = track.clientWidth / 2 || 1; }
+      function put(c, k, v) {
+        var m = c.__zc || (c.__zc = {});
+        if (m[k] === v) return;
+        m[k] = v; c.style[k] = v;
+      }
+      function layout() {
+        var step = cardW + GAP;
+        var total = step * cards.length;
+        var half = halfW;
+
+        var best = null, bestD = 9;
+        for (var i = 0; i < cards.length; i++) {
+          // Position along the loop, wrapped to [-total/2, total/2)
+          var x = i * step - offset;
+          x = ((x % total) + total) % total;
+          if (x >= total / 2) x -= total;
+
+          // -1 (left edge) … 0 (centre) … 1 (right edge)
+          var d = x / (half + cardW / 2);
+          var ad = Math.min(Math.abs(d), 1.6);
+          var rot = -d * 32;                       // turn away like the side of a cylinder
+          var z = -Math.pow(ad, 1.6) * 260;        // recede toward the edges
+          var scale = 1 - Math.min(ad, 1) * 0.12;
+          var opacity = ad > 1.05 ? Math.max(0, 1 - (ad - 1.05) / 0.35) : 1;
+
+          var c = cards[i];
+          put(c, 'transform', 'translate3d(' + x.toFixed(1) + 'px,0,' + z.toFixed(1) + 'px) rotateY(' + rot.toFixed(2) + 'deg) scale(' + scale.toFixed(3) + ')');
+          put(c, 'opacity', opacity.toFixed(2));
+          put(c, 'zIndex', String(1000 - Math.round(ad * 100)));
+          put(c, 'pointerEvents', opacity < 0.2 ? 'none' : '');
+          // Dokunmatik ekranda hover yok: ortadaki kartın meyveleri kendiliğinden çıkar
+          if (Math.abs(d) < bestD) { bestD = Math.abs(d); best = c; }
+        }
+        if (noHover) cards.forEach(function (c) { c.classList.toggle('is-center', c === best); });
+        total0 = total;
+        return total;
+      }
+
+      function frame(t) {
+        raf = 0;
+        if (!visible) return;
+        var dt = last ? Math.min((t - last) / 1000, 0.05) : 0;
+        last = t;
+        var take = push * Math.min(1, dt * 8); push -= take;
+        offset += take;
+        if (!paused) offset += SPEED * dt;
+        if (offset < 0) offset += total0;
+        var total = layout();
+        if (offset > total) offset -= total;
+        raf = window.requestAnimationFrame(frame);
+      }
+
+      function start() {
+        if (!raf) { last = 0; raf = window.requestAnimationFrame(frame); }
+      }
+
+      track.addEventListener('mouseenter', function () { paused = true; });
+      track.addEventListener('mouseleave', function () { paused = false; });
+      track.addEventListener('focusin', function () { paused = true; });
+      track.addEventListener('focusout', function () { paused = false; });
+
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(function (entries) {
+          visible = entries[0].isIntersecting;
+          if (visible) start();
+        }).observe(track);
+      }
+
+      window.addEventListener('resize', function () { measure(); layout(); });
+      measure();
+      layout();
+      start();
+    });
+  })();
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "t:general.featured_collections",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:labels.heading"
+    },
+    {
+      "type": "collection",
+      "id": "collection_1",
+      "label": "t:labels.collection_1"
+    },
+    {
+      "type": "collection",
+      "id": "collection_2",
+      "label": "t:labels.collection_2"
+    },
+    {
+      "type": "collection",
+      "id": "collection_3",
+      "label": "t:labels.collection_3"
+    },
+    {
+      "type": "collection",
+      "id": "collection_4",
+      "label": "t:labels.collection_4"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:general.featured_collections"
+    }
+  ]
+}
+{% endschema %}

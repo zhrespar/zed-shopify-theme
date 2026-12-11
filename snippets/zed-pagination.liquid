@@ -1,0 +1,59 @@
+{% doc %}
+  Renders accessible minimal pagination.
+
+  @param {object} paginate - The paginate object
+
+  @example
+  {% render 'zed-pagination', paginate: paginate %}
+{% enddoc %}
+
+{%- if paginate.pages > 1 -%}
+  <nav class="zed-pagination" aria-label="{{ 'general.pagination' | t }}">
+    {%- if paginate.previous -%}
+      <a href="{{ paginate.previous.url }}" class="zed-pagination__arrow" aria-label="{{ 'general.previous' | t }}">&larr;</a>
+    {%- endif -%}
+    {%- for part in paginate.parts -%}
+      {%- if part.is_link -%}
+        <a href="{{ part.url }}" class="zed-pagination__item">{{ part.title }}</a>
+      {%- elsif part.title == paginate.current_page -%}
+        <span class="zed-pagination__item is-current" aria-current="page">{{ part.title }}</span>
+      {%- else -%}
+        <span class="zed-pagination__item">{{ part.title }}</span>
+      {%- endif -%}
+    {%- endfor -%}
+    {%- if paginate.next -%}
+      <a href="{{ paginate.next.url }}" class="zed-pagination__arrow" aria-label="{{ 'general.next' | t }}">&rarr;</a>
+    {%- endif -%}
+  </nav>
+{%- endif -%}
+
+{% stylesheet %}
+  .zed-pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.25rem;
+    margin-top: var(--space-lg);
+    font-size: 0.8125rem;
+  }
+
+  .zed-pagination__item,
+  .zed-pagination__arrow {
+    min-width: 2.5rem;
+    height: 2.5rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    color: var(--color-stone);
+  }
+
+  .zed-pagination a:hover,
+  .zed-pagination__item.is-current {
+    color: var(--color-charcoal);
+  }
+
+  .zed-pagination__item.is-current {
+    border-bottom: 1px solid var(--color-dark-walnut);
+  }
+{% endstylesheet %}

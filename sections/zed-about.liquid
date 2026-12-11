@@ -1,0 +1,14 @@
+{%- comment -%}
+  sections/zed-about.liquid — Hakkımızda sayfası. İçerik: snippets/zed-about-body.liquid
+{%- endcomment -%}
+{% render 'zed-about-body', uid: section.id, founder_name: section.settings.founder_name %}
+
+{% schema %}
+{
+  "name": "t:general.zed_about",
+  "settings": [
+    { "type": "text", "id": "founder_name", "label": "t:labels.founder_name", "default": "Zahra Esparghami" }
+  ],
+  "presets": [{ "name": "t:general.zed_about" }]
+}
+{% endschema %}

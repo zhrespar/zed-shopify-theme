@@ -1,0 +1,11 @@
+{
+  "sections": {
+    "main": {
+      "type": "zed-account-home",
+      "settings": {}
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

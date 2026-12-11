@@ -1,0 +1,364 @@
+{% doc %}
+  Hakkımızda sayfasının içeriği (stil ve JS dahil). `zed-about` bölümü ve
+  handle'ı `hakkimizda` / `about` olan sayfa varsayılan şablonla açıldığında
+  `page` bölümü tarafından çizilir.
+
+  @param {string} uid - Bölüm kimliği
+  @param {string} [founder_name] - Kurucunun sayfada görünecek adı
+
+  @example
+  {% render 'zed-about-body', uid: section.id, founder_name: section.settings.founder_name %}
+{% enddoc %}
+
+<div class="zed-ab full-width" data-zed-about>
+
+  {%- comment -%} ══ 1. Giriş ══════════════════════════════════════════ {%- endcomment -%}
+  <section class="zed-ab-hero" data-header-tone="light" aria-labelledby="AboutTitle-{{ uid }}">
+    <span class="zed-ab-hero__mark" aria-hidden="true" style="--mark: url('{{ 'zed-logo-symbol.png' | asset_url }}')"></span>
+    <div class="zed-ab-hero__bg" aria-hidden="true">
+      <img
+        src="{{ 'zed-about-founder-story.webp' | asset_url }}"
+        srcset="{{ 'zed-about-founder-story-sm.webp' | asset_url }} 1100w, {{ 'zed-about-founder-story.webp' | asset_url }} 2200w"
+        sizes="(max-width: 899px) 100vw, 66vw" alt="" width="2200" height="2010" loading="eager" decoding="async" data-ab-founder>
+    </div>
+    <div class="zed-ab-hero__inner">
+      <div class="zed-ab-hero__copy">
+        <p class="zed-ab-eyebrow">{{ 'about_page.founder_eyebrow' | t }}</p>
+        <h1 class="zed-ab-hero__title" id="AboutTitle-{{ uid }}">{{ 'about_page.founder_title' | t }}</h1>
+        <p class="zed-ab-hero__intro">
+          {%- if founder_name != blank -%}
+            {{ 'about_page.founder_intro' | t: name: founder_name }}
+          {%- else -%}
+            {{ 'about_page.founder_intro_noname' | t }}
+          {%- endif -%}
+        </p>
+        <p class="zed-ab-hero__lead">{{ 'about_page.story_1' | t }}</p>
+        <blockquote class="zed-ab-quote zed-ab-quote--light"><p>{{ 'about_page.quote' | t }}</p></blockquote>
+        <p class="zed-ab-hero__sign">{{ 'about_page.sign' | t }}</p>
+      </div>
+    </div>
+  </section>
+
+  {%- comment -%} ══ 2. Akan bant ═══════════════════════════════════════ {%- endcomment -%}
+  <div class="zed-ab-band" aria-hidden="true">
+    <div class="zed-ab-band__track">
+      {%- for r in (1..2) -%}
+        <span class="zed-ab-band__group">
+          {%- for w in (1..5) -%}
+            {%- assign bk = 'about_page.band_' | append: w -%}
+            <span>{{ bk | t }}</span><i></i>
+          {%- endfor -%}
+        </span>
+      {%- endfor -%}
+    </div>
+  </div>
+
+  {%- comment -%} ══ 3. Kurucu ═════════════════════════════════════════ {%- endcomment -%}
+  <section class="zed-ab-founder" data-header-tone="dark" aria-labelledby="AboutFounder-{{ uid }}">
+    <div class="zed-ab-wrap zed-ab-founder__inner">
+      <p class="zed-ab-eyebrow zed-ab-eyebrow--light" data-reveal>{{ 'about_page.eyebrow' | t }}</p>
+      <h2 class="zed-ab-founder__title" id="AboutFounder-{{ uid }}" data-reveal>{{ 'about_page.title' | t }}</h2>
+      <div class="zed-ab-founder__story">
+        <p data-reveal>{{ 'about_page.lead' | t }}</p>
+      </div>
+    </div>
+  </section>
+
+  {%- comment -%} ══ 4. Vizyon & misyon ═══════════════════════════════ {%- endcomment -%}
+  <section class="zed-ab-vm" data-header-tone="light">
+    <div class="zed-ab-wrap zed-ab-vm__grid">
+      <article class="zed-ab-vm__card zed-ab-vm__card--vision" data-reveal>
+        <p class="zed-ab-eyebrow">{{ 'about_page.vision_label' | t }}</p>
+        <h2 class="zed-ab-vm__title">{{ 'about_page.vision_title' | t }}</h2>
+        <p class="zed-ab-vm__text">{{ 'about_page.vision_text' | t }}</p>
+      </article>
+      <article class="zed-ab-vm__card zed-ab-vm__card--mission" data-reveal style="--reveal-delay: 120ms">
+        <p class="zed-ab-eyebrow">{{ 'about_page.mission_label' | t }}</p>
+        <h2 class="zed-ab-vm__title">{{ 'about_page.mission_title' | t }}</h2>
+        <p class="zed-ab-vm__text">{{ 'about_page.mission_text' | t }}</p>
+      </article>
+    </div>
+  </section>
+
+  {%- comment -%} ══ 5. Zihin · Beden · Yaşam ══════════════════════════ {%- endcomment -%}
+  <section class="zed-ab-pillars" data-header-tone="light" aria-labelledby="AboutPillars-{{ uid }}">
+    <div class="zed-ab-wrap">
+      <h2 class="zed-ab-pillars__title" id="AboutPillars-{{ uid }}" data-reveal>{{ 'about_page.pillars_title' | t }}</h2>
+      <ol class="zed-ab-pillars__list" role="list">
+        {%- for i in (1..3) -%}
+          {%- assign pt = 'about_page.pillar_' | append: i | append: '_title' -%}
+          {%- assign px = 'about_page.pillar_' | append: i | append: '_text' -%}
+          <li class="zed-ab-pillar zed-ab-pillar--{{ i }}" data-reveal style="--reveal-delay: {{ i | times: 100 }}ms">
+            <span class="zed-ab-pillar__num">0{{ i }}</span>
+            <h3 class="zed-ab-pillar__title">{{ pt | t }}</h3>
+            <p class="zed-ab-pillar__text">{{ px | t }}</p>
+          </li>
+        {%- endfor -%}
+      </ol>
+    </div>
+  </section>
+
+  {%- comment -%} ══ 6. Kapanış ═══════════════════════════════════════ {%- endcomment -%}
+  <section class="zed-ab-end" data-header-tone="dark">
+    <div class="zed-ab-wrap">
+      <p class="zed-ab-eyebrow zed-ab-eyebrow--light" data-reveal>{{ 'philosophy.slogan_tr' | t }}</p>
+      <h2 class="zed-ab-end__title" data-reveal>{{ 'about_page.end_title' | t }}</h2>
+      <a href="{{ routes.all_products_collection_url }}" class="zed-btn zed-ab-end__btn" data-reveal>{{ 'about_page.end_cta' | t }}</a>
+    </div>
+  </section>
+</div>
+
+{% stylesheet %}
+  .zed-ab {
+    color: var(--color-dark-walnut);
+    background: var(--color-ivory);
+    overflow: hidden;
+  }
+  .zed-ab-wrap { max-width: 76rem; margin: 0 auto; padding: 0 clamp(1.25rem, 5vw, 4rem); }
+  .zed-ab-eyebrow {
+    margin: 0 0 1rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-rosewood);
+  }
+  .zed-ab-eyebrow--light { color: var(--color-soft-pink); }
+
+  /* ─── 1. Giriş ──────────────────────────────────────────────── */
+  .zed-ab-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    min-height: 100svh;
+    display: flex;
+    align-items: center;
+    padding: calc(var(--header-height, 3.75rem) + 3rem) 0 5rem;
+    background: var(--color-blush-cream);
+  }
+  .zed-ab-hero__mark {
+    position: absolute;
+    z-index: -1;
+    left: -4%;
+    top: 50%;
+    translate: 0 -50%;
+    width: min(52vw, 46rem);
+    aspect-ratio: 683 / 445;
+    background: var(--color-rosewood);
+    opacity: 0.16;
+    -webkit-mask: var(--mark) center / contain no-repeat;
+    mask: var(--mark) center / contain no-repeat;
+    pointer-events: none;
+  }
+  .zed-ab-hero__bg { position: absolute; inset: 0 0 0 34%; z-index: -2; background: var(--color-blush-cream); }
+  .zed-ab-hero__bg img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 8%;
+    filter: contrast(0.97) saturate(0.9) brightness(1.03);
+    mix-blend-mode: multiply;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 42%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 42%);
+    transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transform: scale(1.04);
+  }
+  .zed-ab-hero__bg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: none;
+  }
+  .zed-ab-hero__words {
+    position: absolute;
+    left: clamp(1rem, 4vw, 4rem);
+    bottom: 3%;
+    z-index: -1;
+    display: flex;
+    flex-direction: column;
+    font-size: clamp(3.5rem, 11vw, 10rem);
+    font-weight: 500;
+    line-height: 0.86;
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+    color: rgba(215, 137, 145, 0.14);
+    pointer-events: none;
+    user-select: none;
+  }
+  .zed-ab-hero__inner {
+    position: relative;
+    width: 100%;
+    max-width: 76rem;
+    margin: 0 auto;
+    padding: 0 clamp(1.25rem, 5vw, 4rem);
+  }
+  .zed-ab-hero__copy { max-width: 33rem; }
+  .zed-ab-hero__title {
+    margin: 0 0 1.5rem;
+    font-size: clamp(2.2rem, 4.2vw, 3.75rem);
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: var(--color-dark-walnut);
+  }
+  .zed-ab-hero__lead { margin: 0 0 1rem; max-width: 32rem; font-size: 1rem; line-height: 1.75; color: var(--color-chestnut); }
+  .zed-ab-hero__intro { margin: 0 0 1.25rem; font-size: 1.1875rem; font-weight: 500; color: var(--color-rosewood); }
+  .zed-ab-quote--light { margin-top: 1.75rem; border-left-color: var(--color-rosewood); }
+  .zed-ab-quote.zed-ab-quote--light p { color: var(--color-dark-walnut); font-size: clamp(1.25rem, 2vw, 1.625rem); }
+  .zed-ab-hero__sign { margin: 1.75rem 0 0; font-size: 0.75rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-caramel); }
+
+  /* ─── 2. Bant ───────────────────────────────────────────────── */
+  .zed-ab-band {
+    overflow: hidden;
+    padding: clamp(1rem, 2vw, 1.5rem) 0;
+    background: var(--color-rosewood);
+    color: var(--color-ivory);
+  }
+  .zed-ab-band__track { display: flex; width: max-content; animation: zed-ab-band 34s linear infinite; }
+  .zed-ab-band__group { display: flex; align-items: center; flex-shrink: 0; }
+  .zed-ab-band__group span {
+    font-size: clamp(1.5rem, 3.4vw, 2.75rem);
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .zed-ab-band__group i {
+    width: 0.5rem; height: 0.5rem; border-radius: 50%;
+    margin: 0 clamp(1.25rem, 2.6vw, 2.25rem);
+    background: var(--color-ivory);
+    flex-shrink: 0;
+  }
+  @keyframes zed-ab-band { to { transform: translateX(-50%); } }
+
+  /* ─── 3. Kurucu ─────────────────────────────────────────────── */
+  .zed-ab-founder {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    padding: clamp(5rem, 11vw, 9rem) 0;
+    background: var(--color-dark-walnut);
+    color: var(--color-ivory);
+  }
+  .zed-ab-founder__inner { max-width: 76rem; }
+  .zed-ab-founder__story { max-width: 44rem; }
+  .zed-ab-founder__title {
+    margin: 0 0 1.5rem;
+    font-size: clamp(2.2rem, 3.9vw, 4rem);
+    font-weight: 500;
+    line-height: 1.05;
+    color: var(--color-ivory);
+  }
+  .zed-ab-founder__intro {
+    margin: 0 0 2rem;
+    font-size: 1.25rem;
+    font-weight: 500;
+    color: var(--color-soft-pink);
+  }
+  .zed-ab-founder__story p { margin: 0 0 1.25rem; font-size: 1.0625rem; line-height: 1.85; color: rgba(255, 243, 230, 0.82); }
+  .zed-ab-founder__sign {
+    margin: 2.5rem 0 0;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-caramel);
+  }
+  .zed-ab-quote { margin: 2.5rem 0 0; padding: 0 0 0 1.5rem; border-left: 2px solid var(--color-rosewood); }
+  .zed-ab-quote p {
+    margin: 0;
+    font-size: clamp(1.375rem, 2.4vw, 2rem);
+    font-weight: 500;
+    line-height: 1.35;
+    color: var(--color-ivory);
+  }
+
+  /* ─── 4. Vizyon & misyon ───────────────────────────────────── */
+  .zed-ab-vm { padding: clamp(5rem, 10vw, 8rem) 0; }
+  .zed-ab-vm__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+  .zed-ab-vm__card { padding: clamp(2rem, 4vw, 3.5rem); border-radius: var(--radius-media, 18px); }
+  .zed-ab-vm__card--vision { background: var(--color-soft-pink); }
+  .zed-ab-vm__card--mission { background: var(--color-sage-cream); }
+  .zed-ab-vm__title { margin: 0 0 1.25rem; font-size: clamp(1.75rem, 3vw, 2.5rem); font-weight: 500; line-height: 1.15; }
+  .zed-ab-vm__text { margin: 0; line-height: 1.8; color: var(--color-charcoal); }
+
+  /* ─── 5. Zihin · Beden · Yaşam ─────────────────────────────── */
+  .zed-ab-pillars { padding: 0 0 clamp(5rem, 10vw, 8rem); }
+  .zed-ab-pillars__title { max-width: 40rem; margin: 0 0 2.5rem; font-size: clamp(1.75rem, 3.6vw, 3rem); font-weight: 500; line-height: 1.15; }
+  .zed-ab-pillars__list { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(1.5rem, 3vw, 3rem); margin: 0; padding: 0; list-style: none; }
+  .zed-ab-pillar { padding-top: 1.5rem; border-top: 1px solid rgba(88, 47, 14, 0.18); }
+  .zed-ab-pillar__num { font-size: 0.75rem; letter-spacing: 0.12em; color: var(--color-rosewood); }
+  .zed-ab-pillar__title { margin: 0.75rem 0; font-size: clamp(1.75rem, 3vw, 2.5rem); font-weight: 500; text-transform: uppercase; letter-spacing: 0.02em; }
+  .zed-ab-pillar__text { margin: 0; line-height: 1.75; color: var(--color-charcoal); }
+
+  /* ─── 6. Kapanış ────────────────────────────────────────────── */
+  .zed-ab-end {
+    padding: clamp(5rem, 11vw, 9rem) 0;
+    text-align: center;
+    background: var(--color-rosewood);
+    color: var(--color-ivory);
+  }
+  .zed-ab-end .zed-ab-eyebrow {
+    color: var(--color-ivory);
+    opacity: 0.85;
+    white-space: nowrap;
+    font-size: clamp(0.625rem, 2.6vw, 0.9375rem);
+    letter-spacing: 0.12em;
+  }
+  .zed-ab-end__title {
+    margin: 0 auto 2.5rem;
+    font-size: clamp(2.25rem, 10vw, 9rem);
+    font-weight: 500;
+    line-height: 0.95;
+    white-space: nowrap;
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+    color: var(--color-ivory);
+  }
+  .zed-ab-end__btn { color: var(--color-ivory); }
+  .zed-ab-end__btn:hover { background: var(--color-ivory); color: var(--color-rosewood); }
+
+  /* ─── Responsive ───────────────────────────────────────────── */
+  @media (min-width: 900px) {
+    .zed-ab-founder__title { white-space: nowrap; }
+  }
+  @media (max-width: 899px) {
+    .zed-ab-hero__inner, .zed-ab-vm__grid, .zed-ab-pillars__list { grid-template-columns: 1fr; }
+    .zed-ab-hero__words { display: none; }
+  }
+  @media (max-width: 899px) {
+    .zed-ab-hero { display: block; min-height: 0; padding: 0 0 3.5rem; }
+    .zed-ab-hero__bg { position: relative; inset: auto; height: 76svh; max-height: 44rem; margin-top: calc(var(--header-height, 3.75rem) + 0.75rem); }
+    .zed-ab-hero__bg img {
+      object-position: 55% 0%;
+      -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 15%, #000 68%, transparent 100%);
+      mask-image: linear-gradient(180deg, transparent 0%, #000 15%, #000 68%, transparent 100%);
+    }
+    .zed-ab-hero__bg::after { background: linear-gradient(180deg, var(--color-blush-cream) 0%, rgba(0,0,0,0) 16%); }
+    .zed-ab-hero__inner { margin-top: -2.5rem; }
+    .zed-ab-hero__mark { top: auto; bottom: 4%; left: 55%; width: 120vw; translate: -50% 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .zed-ab-band__track { animation: none; }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  (function () {
+    var root = document.querySelector('[data-zed-about]');
+    if (!root) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!window.matchMedia('(hover: hover)').matches) return;
+    var hero = root.querySelector('.zed-ab-hero');
+    var img = root.querySelector('[data-ab-founder]');
+    if (!hero || !img) return;
+    // Fotoğraf mouse ile hafifçe kayar (paralaks)
+    hero.addEventListener('mousemove', function (e) {
+      var r = hero.getBoundingClientRect();
+      var px = (e.clientX - r.left) / r.width - 0.5;
+      var py = (e.clientY - r.top) / r.height - 0.5;
+      img.style.transform = 'scale(1.04) translate3d(' + (px * -14).toFixed(1) + 'px,' + (py * -10).toFixed(1) + 'px,0)';
+    });
+    hero.addEventListener('mouseleave', function () { img.style.transform = ''; });
+  })();
+{% endjavascript %}

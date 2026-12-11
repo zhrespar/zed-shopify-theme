@@ -1,0 +1,209 @@
+{%- comment -%}
+  sections/zed-account-home.liquid — Giriş sonrası "Hesabım" karşılama sayfası.
+  Video arka plan + koyu filtre, dönen dairesel "ZED LIFESTYLE" yazısı, CTA ve kutu bandı.
+{%- endcomment -%}
+<section class="zed-ah full-width" data-zed-ah>
+  <video class="zed-ah__video" autoplay muted loop playsinline preload="auto" poster="{{ 'zed-account-poster.jpg' | asset_url }}" aria-hidden="true">
+    <source src="{{ 'zed-account-bg.mp4' | asset_url }}" type="video/mp4">
+  </video>
+  <div class="zed-ah__shade" aria-hidden="true"></div>
+
+  <div class="zed-ah__center">
+    <div class="zed-ah__ring" aria-hidden="true">
+      <svg viewBox="0 0 400 400" class="zed-ah__ring-text">
+        <defs><path id="ZedAhCircle" d="M200,200 m-160,0 a160,160 0 1,1 320,0 a160,160 0 1,1 -320,0"/></defs>
+        <text><textPath href="#ZedAhCircle" startOffset="0" textLength="998" lengthAdjust="spacing">ZED LIFESTYLE • ZED LIFESTYLE • </textPath></text>
+      </svg>
+      <span class="zed-ah__ring-glow"></span>
+    </div>
+
+    <div class="zed-ah__copy">
+      {%- if customer -%}
+        {%- if customer.first_name != blank -%}<p class="zed-ah__hello">{{ 'account_home.hello' | t: name: customer.first_name }}</p>{%- endif -%}
+      {%- endif -%}
+      <h1 class="zed-ah__title">{{ 'account_home.title' | t }}</h1>
+      <div class="zed-ah__actions">
+        <a class="zed-ah__btn zed-ah__btn--main" href="{{ routes.all_products_collection_url }}">{{ 'account_home.cta' | t }}</a>
+        {%- if customer -%}
+          <a class="zed-ah__btn" href="#ZedAhProfile">{{ 'account_home.profile' | t }}</a>
+        {%- else -%}
+          <a class="zed-ah__btn" href="/customer_authentication/login?return_to=%2Fpages%2Fhesabim">{{ 'account_home.login' | t }}</a>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+
+  <div class="zed-ah__band" aria-hidden="true">
+    {%- assign box_cols = 'brown,green,pink,cream' | split: ',' -%}
+    <div class="zed-ah__track">
+      {%- for round in (1..2) -%}
+        {%- for c in box_cols -%}
+          <img src="{{ 'zed-kit-box-' | append: c | append: '.webp' | asset_url }}" alt="" width="520" height="520" loading="lazy" decoding="async">
+        {%- endfor -%}
+        {%- for c in box_cols -%}
+          <img src="{{ 'zed-kit-box-' | append: c | append: '.webp' | asset_url }}" alt="" width="520" height="520" loading="lazy" decoding="async">
+        {%- endfor -%}
+      {%- endfor -%}
+    </div>
+  </div>
+  {%- if customer -%}
+    <div class="zed-ah__profile" id="ZedAhProfile">
+      <div class="zed-ah__card">
+        <h2 class="zed-ah__card-title">{{ 'account_home.profile' | t }}</h2>
+        <dl class="zed-ah__dl">
+          {%- assign full_name = customer.first_name | append: ' ' | append: customer.last_name | strip -%}
+          {%- if full_name != blank -%}<div><dt>{{ 'account_home.name' | t }}</dt><dd>{{ full_name }}</dd></div>{%- endif -%}
+          <div><dt>{{ 'account_home.email' | t }}</dt><dd>{{ customer.email }}</dd></div>
+          {%- if customer.phone != blank -%}<div><dt>{{ 'account_home.phone' | t }}</dt><dd>{{ customer.phone }}</dd></div>{%- endif -%}
+          {%- if customer.default_address -%}
+            <div><dt>{{ 'account_home.address' | t }}</dt><dd>{{ customer.default_address | format_address }}</dd></div>
+          {%- endif -%}
+        </dl>
+        <a class="zed-ah__link" href="{{ routes.account_logout_url }}">{{ 'account_home.logout' | t }}</a>
+      </div>
+      <div class="zed-ah__card">
+        <h2 class="zed-ah__card-title">{{ 'account_home.my_orders' | t }}</h2>
+        {%- if customer.orders.size > 0 -%}
+          <ul class="zed-ah__orders" role="list">
+            {%- for order in customer.orders limit: 10 -%}
+              <li>
+                <a href="{{ order.order_status_url }}">
+                  <span class="zed-ah__o-name">{{ order.name }}</span>
+                  <span class="zed-ah__o-date">{{ order.created_at | date: '%d.%m.%Y' }}</span>
+                  <span class="zed-ah__o-status">{{ order.fulfillment_status_label }}</span>
+                  <span class="zed-ah__o-total">{{ order.total_price | money }}</span>
+                </a>
+              </li>
+            {%- endfor -%}
+          </ul>
+        {%- else -%}
+          <p class="zed-ah__empty">{{ 'account_home.no_orders' | t }}</p>
+        {%- endif -%}
+      </div>
+    </div>
+  {%- endif -%}
+</section>
+
+{% stylesheet %}
+  body:has(.zed-ah) .site-header::before { background: transparent !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: none !important; }
+  body:has(.zed-ah) .site-header, body:has(.zed-ah) .site-header.is-scrolled { background: transparent !important; box-shadow: none !important; border: 0 !important; }
+  .zed-ah__profile { position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1.25rem; max-width: 60rem; width: 100%; margin: 0 auto; padding: 1rem 1.25rem 4rem; }
+  .zed-ah__card { padding: 1.5rem; border-radius: 22px; background: rgba(251, 243, 230, 0.08); border: 1px solid rgba(251, 243, 230, 0.18); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+  .zed-ah__card-title { margin: 0 0 1rem; font-size: 0.8125rem; letter-spacing: 0.16em; text-transform: uppercase; color: #c9d3b4; font-weight: 600; }
+  .zed-ah__dl { margin: 0 0 1.25rem; display: grid; gap: 0.85rem; }
+  .zed-ah__dl dt { font-size: 0.6875rem; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(251,243,230,.55); }
+  .zed-ah__dl dd { margin: 0.2rem 0 0; font-size: 0.9375rem; line-height: 1.5; }
+  .zed-ah__dl dd br + br { display: none; }
+  .zed-ah__link { color: #f2c6cb; font-size: 0.8125rem; }
+  .zed-ah__orders { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+  .zed-ah__orders a { display: grid; grid-template-columns: auto 1fr auto; gap: 0.2rem 0.75rem; padding: 0.8rem 1rem; border-radius: 14px; background: rgba(251,243,230,.06); color: inherit; text-decoration: none; font-size: 0.875rem; }
+  .zed-ah__orders a:hover { background: rgba(251,243,230,.12); }
+  .zed-ah__o-name { font-weight: 600; }
+  .zed-ah__o-date, .zed-ah__o-status { font-size: 0.75rem; color: rgba(251,243,230,.6); }
+  .zed-ah__o-total { grid-row: 1 / 3; grid-column: 3; align-self: center; font-weight: 500; }
+  .zed-ah__o-status { grid-column: 2; grid-row: 1; justify-self: start; align-self: center; }
+  .zed-ah__empty { margin: 0; font-size: 0.875rem; color: rgba(251,243,230,.7); }
+  .zed-ah { grid-template-rows: 1fr auto auto; }
+  body:has(.zed-ah) { background: #120a06; }
+  .zed-ah {
+    position: relative;
+    margin-top: calc(-1 * var(--header-height, 60px));
+    min-height: 100svh;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    grid-template-columns: minmax(0, 1fr);
+    overflow: hidden;
+    color: #fbf3e6;
+    isolation: isolate;
+  }
+  .zed-ah__video, .zed-ah__shade { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+  .zed-ah__video { object-fit: cover; }
+  .zed-ah__shade {
+    background:
+      radial-gradient(ellipse at 50% 45%, rgba(18, 10, 6, 0.35), rgba(18, 10, 6, 0.82) 70%),
+      linear-gradient(180deg, rgba(18, 10, 6, 0.55), rgba(18, 10, 6, 0.35) 40%, rgba(18, 10, 6, 0.9));
+  }
+  .zed-ah__center {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: calc(100svh - clamp(8rem, 18vw, 13rem));
+    padding: calc(var(--header-height, 4.5rem) + 2rem) 1.25rem 2rem;
+  }
+  .zed-ah__ring {
+    position: absolute;
+    width: min(88vw, 36rem);
+    aspect-ratio: 1;
+    pointer-events: none;
+  }
+  .zed-ah__ring-text {
+    width: 100%; height: 100%;
+    animation: zedAhSpin 22s linear infinite;
+    overflow: visible;
+  }
+  .zed-ah__ring-text text {
+    fill: rgba(251, 243, 230, 0.85);
+    font-size: 25px;
+    letter-spacing: 0.3em;
+    font-weight: 500;
+  }
+  .zed-ah__ring-glow {
+    position: absolute; inset: 15%;
+    border-radius: 50%;
+    border: 1px solid rgba(201, 211, 180, 0.35);
+    box-shadow: 0 0 40px rgba(147, 162, 122, 0.25), inset 0 0 50px rgba(227, 162, 170, 0.12);
+    animation: zedAhPulse 5s ease-in-out infinite;
+  }
+  .zed-ah__copy { position: relative; text-align: center; max-width: 30rem; }
+  .zed-ah__hello { margin: 0 0 0.75rem; font-size: 0.8125rem; letter-spacing: 0.2em; text-transform: uppercase; color: #c9d3b4; }
+  .zed-ah__title { margin: 0 0 1.75rem; font-size: clamp(2rem, 6vw, 3.5rem); line-height: 1.05; font-weight: 500; }
+  .zed-ah__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; }
+  .zed-ah__btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 3.1rem; padding: 0 1.6rem; border-radius: 999px;
+    border: 1px solid rgba(251, 243, 230, 0.5);
+    color: #fbf3e6; text-decoration: none; font-size: 0.875rem; letter-spacing: 0.06em;
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    background: rgba(251, 243, 230, 0.06);
+    transition: transform .2s ease, background .2s ease;
+  }
+  .zed-ah__btn:hover { transform: translateY(-2px); background: rgba(251, 243, 230, 0.14); }
+  .zed-ah__btn--main { background: #93a27a; border-color: #93a27a; color: #2a1a0e; font-weight: 600; }
+  .zed-ah__btn--main:hover { background: #a6b48d; }
+  .zed-ah__band {
+    position: relative;
+    overflow: hidden;
+    min-width: 0;
+    padding: 1rem 0 1.75rem;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  }
+  .zed-ah__track { display: flex; gap: clamp(1.5rem, 4vw, 3rem); width: max-content; animation: zedAhBand 40s linear infinite; }
+  .zed-ah__track img { width: clamp(6.5rem, 14vw, 11rem); height: auto; flex: none; }
+  @keyframes zedAhSpin { to { transform: rotate(360deg); } }
+  @keyframes zedAhPulse { 50% { transform: scale(1.04); opacity: 0.7; } }
+  @keyframes zedAhBand { to { transform: translateX(-50%); } }
+  @media (min-width: 990px) {
+    .zed-ah__center { min-height: calc(100svh - 9rem); }
+    .zed-ah__ring { width: min(36rem, 60vh); }
+    .zed-ah__ring, .zed-ah__copy { transform: translateY(3.5rem); }
+    .zed-ah__copy { max-width: none; }
+    .zed-ah__title { white-space: nowrap; font-size: clamp(2rem, 2.6vw, 2.6rem); }
+  }
+  @media (max-width: 989px) {
+    .zed-ah__copy { max-width: min(66vw, 22rem); }
+    .zed-ah__title { font-size: clamp(1.5rem, 6.4vw, 2.1rem); margin: 0 auto 1.25rem; max-width: 9em; }
+    .zed-ah__btn { min-height: 2.7rem; padding: 0 1.2rem; font-size: 0.8125rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .zed-ah__ring-text, .zed-ah__ring-glow, .zed-ah__track { animation: none; }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.account_home",
+  "settings": [],
+  "presets": [{ "name": "t:general.account_home" }]
+}
+{% endschema %}

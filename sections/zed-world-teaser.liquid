@@ -1,0 +1,177 @@
+{%- comment -%}
+  sections/zed-world-teaser.liquid
+  ZED — "ZED Dünyası" tanıtımı. Tam ekran moodboard arka planı (eski hero görseli) + çikolata tonlu perde,
+  solda kısa metin + CTA. Varsayılan görsel: assets/zed-hero-moodboard.(webp|jpg); ayarlardan değiştirilebilir.
+{%- endcomment -%}
+
+{%- liquid
+  assign eyebrow = section.settings.eyebrow
+  if eyebrow == blank
+    assign eyebrow = 'navigation.world' | t
+  endif
+  assign heading = section.settings.heading
+  if heading == blank
+    assign heading = 'world.heading' | t
+  endif
+  assign body = section.settings.text
+  if body == blank
+    assign body = 'world.text' | t
+  endif
+  assign cta_url = section.settings.button_url
+  if cta_url == blank
+    if pages['zed-dunyasi'] != blank
+      assign cta_url = pages['zed-dunyasi'].url
+    else
+      assign cta_url = routes.all_products_collection_url
+    endif
+  endif
+-%}
+
+<section class="zed-world full-width" aria-labelledby="WorldTitle-{{ section.id }}">
+  <div class="zed-world__bg" aria-hidden="true">
+    <div class="zed-world__parallax" data-parallax="0.08">
+      {%- if section.settings.image != blank -%}
+        {{
+          section.settings.image
+          | image_url: width: 2400
+          | image_tag: class: 'zed-world__img', loading: 'lazy', widths: '900, 1500, 1920, 2400', sizes: '100vw', alt: ''
+        }}
+      {%- else -%}
+        <picture>
+          <source media="(max-width: 749px)" srcset="{{ 'zed-hero-moodboard-mobile.webp' | asset_url }}" type="image/webp">
+          <source srcset="{{ 'zed-hero-moodboard.webp' | asset_url }}" type="image/webp">
+          <img
+            class="zed-world__img"
+            src="{{ 'zed-hero-moodboard.jpg' | asset_url }}"
+            alt=""
+            width="1672"
+            height="941"
+            loading="lazy"
+            decoding="async"
+          >
+        </picture>
+      {%- endif -%}
+    </div>
+  </div>
+  <div class="zed-world__veil" aria-hidden="true"></div>
+
+  <div class="zed-world__inner">
+    <div class="zed-world__content">
+      <p class="zed-eyebrow" data-reveal>{{ eyebrow | escape_once }}</p>
+      <h2 class="zed-world__title" id="WorldTitle-{{ section.id }}" data-reveal style="--reveal-delay: 100ms">{{ heading | escape_once }}</h2>
+      <p class="zed-world__text" data-reveal style="--reveal-delay: 200ms">{{ body | escape_once }}</p>
+      <a href="{{ cta_url }}" class="zed-link-arrow" data-reveal style="--reveal-delay: 300ms">
+        {%- if section.settings.button_label != blank -%}{{ section.settings.button_label | escape_once }}{%- else -%}{{ 'hero.cta' | t }}{%- endif -%}
+        <svg width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M3 9h12M11 5l4 4-4 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+  /* Full-bleed moodboard (the former hero background) with a soft chocolate veil */
+  .zed-world {
+    position: relative;
+    min-height: 100svh;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    isolation: isolate;
+    background: #3B2418;
+    color: var(--color-ivory);
+    padding: clamp(5rem, 10vw, 9rem) clamp(1.25rem, 5vw, 5rem);
+  }
+
+  .zed-world__bg {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+  }
+
+  .zed-world__parallax {
+    position: absolute;
+    inset: -6% 0;
+  }
+
+  .zed-world__bg picture,
+  .zed-world__img {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .zed-world__img {
+    object-fit: cover;
+    object-position: 50% 50%;
+  }
+
+  .zed-world__veil {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(90deg, rgba(40, 24, 15, 0.86) 0%, rgba(40, 24, 15, 0.62) 42%, rgba(40, 24, 15, 0.28) 100%),
+      rgba(40, 24, 15, 0.18);
+  }
+
+  .zed-world__inner {
+    width: 100%;
+    max-width: 82rem;
+    margin: 0 auto;
+  }
+
+  .zed-world__content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.25rem;
+    max-width: 30rem;
+    text-shadow: 0 2px 20px rgba(20, 12, 6, 0.4);
+  }
+
+  .zed-world__title {
+    font-size: clamp(2rem, 3.6vw, 3.25rem);
+    color: var(--color-ivory);
+  }
+
+  .zed-world .zed-eyebrow {
+    color: var(--color-soft-pink);
+  }
+
+  .zed-world .zed-link-arrow {
+    color: var(--color-ivory);
+  }
+
+  .zed-world__text {
+    font-size: 1rem;
+    line-height: 1.75;
+    color: rgba(255, 243, 230, 0.86);
+  }
+
+  @media (max-width: 899px) {
+    .zed-world {
+      min-height: 85svh;
+      align-items: flex-end;
+    }
+
+    .zed-world__veil {
+      background:
+        linear-gradient(0deg, rgba(40, 24, 15, 0.9) 0%, rgba(40, 24, 15, 0.55) 55%, rgba(40, 24, 15, 0.3) 100%);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.world",
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "t:labels.hero_image" },
+    { "type": "text", "id": "eyebrow", "label": "t:labels.label" },
+    { "type": "text", "id": "heading", "label": "t:labels.heading" },
+    { "type": "textarea", "id": "text", "label": "t:labels.hero_text" },
+    { "type": "text", "id": "button_label", "label": "t:labels.button_label" },
+    { "type": "url", "id": "button_url", "label": "t:labels.button_url" }
+  ],
+  "presets": [{ "name": "t:general.world" }]
+}
+{% endschema %}

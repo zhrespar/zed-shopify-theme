@@ -1,0 +1,905 @@
+{%- comment -%}
+  sections/zed-hero.liquid
+  ZED — Ana sayfa hero'su (tam ekran moodboard görseli).
+
+  - Görsel tema editöründen değiştirilebilir (masaüstü + ayrı mobil görsel, odak noktası).
+    Görsel seçilmezse assets/zed-hero-moodboard.(webp|jpg) kullanılır.
+  - Kontrollü koyu filtre: fotoğraflar seçilebilir kalır, metinler okunur.
+  - Başlık halkası: üç kelime harf harf dönen bir 3B silindirin yüzeyine sarılır (yazı kavisli);
+    mouse yatayda halkayı çevirir, dikeyde eğer. Öndeki harfler net, arkadakiler soluk. Neon hover korunur.
+    JS veya hareket azaltma yoksa kelimeler düz satırda kalır.
+  - "Boş ekran" ayarı açıkken yalnızca düz koyu zemin görünür (içerik sonra eklenecek).
+  - Su dalgası efekti: hafif vanilla WebGL (kütüphane yok). Yalnızca mouse olan cihazlarda,
+    reduced-motion kapalıyken ve mouse hareket ettiğinde çalışır; boşta render döngüsü durur.
+    WebGL yoksa veya görsel yüklenemezse sessizce statik görsele düşer.
+{%- endcomment -%}
+
+{%- liquid
+  assign img = section.settings.image
+  assign img_mobile = section.settings.mobile_image | default: img
+  assign line_1 = section.settings.line_1
+  if line_1 == blank
+    assign line_1 = 'hero.line_1' | t
+  endif
+  assign line_2 = section.settings.line_2
+  if line_2 == blank
+    assign line_2 = 'hero.line_2' | t
+  endif
+  assign line_3 = section.settings.line_3
+  if line_3 == blank
+    assign line_3 = 'hero.line_3' | t
+  endif
+  assign hero_text = section.settings.text
+  if hero_text == blank
+    assign hero_text = 'hero.text' | t
+  endif
+  assign cta_label = section.settings.button_label
+  if cta_label == blank
+    assign cta_label = 'hero.cta' | t
+  endif
+  assign cta_url = section.settings.button_url
+  if cta_url == blank
+    if pages['zed-dunyasi'] != blank
+      assign cta_url = pages['zed-dunyasi'].url
+    else
+      assign cta_url = routes.all_products_collection_url
+    endif
+  endif
+
+  assign overlay = section.settings.overlay | divided_by: 100.0
+-%}
+
+<section
+  class="zed-hero full-width"
+  {% unless section.settings.empty %}aria-labelledby="ZedHeroTitle-{{ section.id }}"{% endunless %}
+  data-hero-ripple="{{ section.settings.ripple }}"
+  {% if section.settings.empty %}data-hero-empty{% endif %}
+  data-focal-x="{{ section.settings.desktop_focal }}"
+  style="--hero-overlay: {{ overlay }}; --hero-focal-desktop: {{ section.settings.desktop_focal }}%; --hero-focal-mobile: {{ section.settings.mobile_focal }}%;"
+>
+  {%- unless section.settings.empty -%}
+  <div class="zed-hero__media" data-parallax="0.12">
+    <div class="zed-hero__stage">
+      <picture class="zed-hero__picture">
+        {%- if img != blank -%}
+          <source
+            media="(max-width: 749px)"
+            srcset="
+              {{ img_mobile | image_url: width: 750 }} 750w,
+              {{ img_mobile | image_url: width: 1100 }} 1100w,
+              {{ img_mobile | image_url: width: 1500 }} 1500w
+            "
+            sizes="100vw"
+          >
+          {{
+            img
+            | image_url: width: 2400
+            | image_tag:
+              class: 'zed-hero__img',
+              widths: '1100, 1500, 1920, 2400',
+              sizes: '100vw',
+              loading: 'eager',
+              fetchpriority: 'high',
+              alt: img.alt | default: ''
+          }}
+        {%- else -%}
+          <source media="(max-width: 749px)" srcset="{{ 'zed-hero-team-mobile.webp' | asset_url }}" type="image/webp">
+          <source srcset="{{ 'zed-hero-team.webp' | asset_url }}" type="image/webp">
+          <img
+            class="zed-hero__img"
+            src="{{ 'zed-hero-team.jpg' | asset_url }}"
+            alt=""
+            width="1536"
+            height="1024"
+            loading="eager"
+            fetchpriority="high"
+            decoding="async"
+          >
+        {%- endif -%}
+      </picture>
+      <canvas class="zed-hero__ripple" aria-hidden="true" data-hero-canvas></canvas>
+    </div>
+  </div>
+  <div class="zed-hero__overlay" aria-hidden="true"></div>
+
+  <div class="zed-hero__content">
+    <h1 class="zed-hero__title" id="ZedHeroTitle-{{ section.id }}">
+      <span class="zed-hero__ring">
+        <span class="zed-hero__word">{{ line_1 | escape }}</span>
+        <span class="zed-hero__word">{{ line_2 | escape }}</span>
+        <span class="zed-hero__word">{{ line_3 | escape }}</span>
+      </span>
+    </h1>
+    {%- if hero_text != blank -%}
+      <p class="zed-hero__text">{{ hero_text | escape }}</p>
+    {%- endif -%}
+    <a href="{{ cta_url }}" class="zed-hero__cta">
+      <span>{{ cta_label | escape }}</span>
+      <svg width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+        <path d="M3 9h12M11 5l4 4-4 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </a>
+  </div>
+
+  <button type="button" class="zed-hero__scroll" data-hero-scroll aria-label="{{ 'hero.scroll' | t }}">
+    <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+      <path d="M5 7.5l4 4 4-4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </button>
+  {%- endunless -%}
+</section>
+
+{% stylesheet %}
+  .shopify-section:has(> .zed-hero) {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  .zed-hero {
+    position: relative;
+    width: 100%;
+    height: 100svh;
+    min-height: 600px;
+    overflow: hidden;
+    color: var(--color-ivory);
+    background: var(--color-dark-walnut);
+    isolation: isolate;
+  }
+
+  .zed-hero__media {
+    position: absolute;
+    inset: -6% 0 0;
+    z-index: -2;
+    will-change: transform;
+  }
+
+  .zed-hero__stage {
+    position: absolute;
+    inset: 0;
+    animation: zedHeroZoom 2.6s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  }
+
+  .zed-hero__picture,
+  .zed-hero__img {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .zed-hero__img {
+    object-fit: cover;
+    object-position: var(--hero-focal-desktop) center;
+  }
+
+  /* WebGL water layer — sits exactly over the image, never intercepts input */
+  .zed-hero__ripple {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+  }
+
+  .zed-hero__ripple.is-ready {
+    opacity: 1;
+  }
+
+  @keyframes zedHeroZoom {
+    from { transform: scale(1.06); }
+    to   { transform: scale(1); }
+  }
+
+  /* Controlled dark filter: an even veil + a soft pool of shade behind the text */
+  .zed-hero__overlay {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(ellipse 52% 46% at 50% 50%, rgba(28, 18, 10, calc(var(--hero-overlay) * 0.75)) 0%, rgba(28, 18, 10, 0) 100%),
+      linear-gradient(to bottom, rgba(28, 18, 10, 0.45) 0%, rgba(28, 18, 10, 0) 20%),
+      rgba(28, 18, 10, calc(var(--hero-overlay) * 0.7));
+  }
+
+  .zed-hero__content {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: calc(var(--header-height) + 2rem) clamp(1.25rem, 5vw, 4rem) 6rem;
+    text-align: center;
+    text-shadow: 0 2px 24px rgba(20, 12, 6, 0.45);
+  }
+
+  .zed-hero__title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.2em 0.45em;
+    margin: 0;
+    font-family: var(--font-body--family);
+    font-weight: 700;
+    font-size: clamp(2.5rem, 5.4vw, 5.5rem);
+    line-height: 1.12;
+    letter-spacing: 0.04em;
+    color: var(--color-ivory);
+  }
+
+  /* Without the ring script the words simply sit in a row */
+  .zed-hero__ring {
+    display: contents;
+  }
+
+  /* 3D ring: the three words sit on a slowly turning horizontal ring */
+  .zed-hero__title.is-ring {
+    display: block;
+    position: relative;
+    width: 100%;
+    height: 1.5em;
+    perspective: 1300px;
+    perspective-origin: 50% 40%;
+    animation: zedHeroIn 1.1s cubic-bezier(0.22, 0.61, 0.36, 1) 0.3s both;
+  }
+
+  .is-ring .zed-hero__ring {
+    display: block;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 0;
+    height: 0;
+    transform-style: preserve-3d;
+    animation: none;
+    will-change: transform;
+  }
+
+  .is-ring .zed-hero__word {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform-style: preserve-3d;
+    animation: none;
+  }
+
+  .is-ring .zed-hero__ch {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: block;
+    white-space: pre;
+    backface-visibility: visible;
+    will-change: transform, opacity;
+  }
+
+  /* Neon hover: only the word under the pointer glows, soft pink → dusty rose */
+  .zed-hero__word {
+    cursor: default;
+    transition: color 300ms ease, text-shadow 300ms ease;
+  }
+
+  @media (hover: hover) {
+    .zed-hero__word:hover {
+      color: #F6C9CD;
+      text-shadow:
+        0 0 6px rgba(246, 201, 205, 0.85),
+        0 0 18px rgba(232, 169, 174, 0.7),
+        0 0 38px rgba(232, 169, 174, 0.45);
+    }
+  }
+
+  .zed-hero__text {
+    margin: clamp(1.25rem, 2.5vw, 1.75rem) 0 clamp(1.75rem, 3vw, 2.5rem);
+    max-width: none;
+    white-space: nowrap;
+    font-family: var(--font-body--family);
+    font-size: clamp(1.0625rem, 1.35vw, 1.3125rem);
+    font-weight: 500;
+    line-height: 1.6;
+    letter-spacing: 0.02em;
+    color: var(--color-ivory);
+  }
+
+  .zed-hero__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem 2rem;
+    border-radius: var(--radius-pill);
+    background: var(--color-ivory);
+    color: var(--color-dark-walnut);
+    font-family: var(--font-body--family);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    text-shadow: none;
+    box-shadow: 0 10px 36px rgba(20, 12, 6, 0.3);
+    transition: background var(--transition-base), gap var(--transition-base), transform var(--transition-base);
+  }
+
+  .zed-hero__cta {
+    position: relative;
+    isolation: isolate;
+    background: transparent;
+  }
+  .zed-hero__cta::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--color-ivory);
+  }
+  .zed-hero__cta:hover,
+  .zed-hero__cta:focus-visible {
+    gap: 1.05rem;
+  }
+  .zed-hero__cta:hover::before,
+  .zed-hero__cta:focus-visible::before {
+    animation: zedHeroCtaWorlds 6s ease-in-out infinite;
+  }
+
+  /* Hover: pembe → yeşil → kahverengi → krem, her renkte hafif neon ışıma */
+  @keyframes zedHeroCtaWorlds {
+    0%, 20%, 100% {
+      background: var(--color-soft-pink);
+      box-shadow: 0 0 0 1px rgba(246, 201, 205, 0.9), 0 0 18px rgba(246, 201, 205, 0.85), 0 0 42px rgba(232, 169, 174, 0.6);
+    }
+    25%, 45% {
+      background: var(--color-pale-sage);
+      box-shadow: 0 0 0 1px rgba(201, 215, 179, 0.9), 0 0 18px rgba(201, 215, 179, 0.85), 0 0 42px rgba(168, 181, 137, 0.6);
+    }
+    50%, 70% {
+      background: var(--color-caramel);
+      box-shadow: 0 0 0 1px rgba(184, 134, 94, 0.9), 0 0 18px rgba(184, 134, 94, 0.8), 0 0 42px rgba(138, 79, 42, 0.55);
+    }
+    75%, 95% {
+      background: var(--color-blush-cream);
+      box-shadow: 0 0 0 1px rgba(255, 243, 230, 0.95), 0 0 18px rgba(255, 243, 230, 0.85), 0 0 42px rgba(217, 195, 166, 0.6);
+    }
+  }
+
+  /* Entrance: staggered fade + slide-up (disabled by reduced motion globally) */
+  .zed-hero__word,
+  .zed-hero__text,
+  .zed-hero__cta,
+  .zed-hero__scroll {
+    animation: zedHeroIn 1.1s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  }
+
+  .zed-hero__word:nth-child(1) { animation-delay: 0.3s; }
+  .zed-hero__word:nth-child(2) { animation-delay: 0.45s; }
+  .zed-hero__word:nth-child(3) { animation-delay: 0.6s; }
+  .zed-hero__text { animation-delay: 0.95s; }
+  .zed-hero__cta { animation-delay: 1.1s; }
+  .zed-hero__scroll { animation-delay: 1.4s; }
+
+  @keyframes zedHeroIn {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  .zed-hero__scroll {
+    position: absolute;
+    left: 50%;
+    bottom: clamp(1.25rem, 4vh, 2.5rem);
+    translate: -50% 0;
+    width: 2.75rem;
+    height: 3.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(255, 243, 230, 0.75);
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--color-ivory);
+    cursor: pointer;
+    transition: background var(--transition-base);
+  }
+
+  .zed-hero__scroll:hover {
+    background: rgba(255, 243, 230, 0.12);
+  }
+
+  .zed-hero__scroll svg {
+    animation: zedHeroNudge 2.4s ease-in-out infinite;
+  }
+
+  @keyframes zedHeroNudge {
+    0%, 100% { transform: translateY(-2px); }
+    50%      { transform: translateY(3px); }
+  }
+
+  @media (max-width: 749px) {
+    .zed-hero {
+      min-height: 560px;
+    }
+
+    .zed-hero__img {
+      object-position: var(--hero-focal-mobile) center;
+    }
+
+    .zed-hero__overlay {
+      background:
+        linear-gradient(to top, rgba(28, 18, 10, 0.7) 0%, rgba(28, 18, 10, 0) 55%),
+        linear-gradient(to bottom, rgba(28, 18, 10, 0.5) 0%, rgba(28, 18, 10, 0) 22%),
+        rgba(28, 18, 10, calc(var(--hero-overlay) * 0.75));
+    }
+
+    .zed-hero__content {
+      justify-content: flex-end;
+      padding-bottom: 6.5rem;
+    }
+
+    .zed-hero__title.is-ring {
+      height: 1.6em;
+    }
+
+    /* Mobil: üç kelime merdiven gibi soldan sağa ilerler — Var ol, evril, ilerle */
+    .zed-hero__title {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.05em;
+      width: 100%;
+      max-width: 22rem;
+      margin: 0 auto;
+      font-size: clamp(2.75rem, 14vw, 3.75rem);
+      font-weight: 300;
+      line-height: 1;
+      letter-spacing: 0.02em;
+    }
+    .zed-hero__title .zed-hero__word {
+      display: flex;
+      align-items: center;
+      gap: 0.35em;
+    }
+    .zed-hero__title .zed-hero__word:nth-child(1) { justify-content: flex-start; }
+    .zed-hero__title .zed-hero__word:nth-child(2) { justify-content: center; }
+    .zed-hero__title .zed-hero__word:nth-child(3) { justify-content: flex-end; font-weight: 600; }
+    .zed-hero__title .zed-hero__word:nth-child(1)::after,
+    .zed-hero__title .zed-hero__word:nth-child(3)::before {
+      content: '';
+      flex: 1;
+      height: 1px;
+      max-width: 4.5rem;
+      background: rgba(255, 243, 230, 0.7);
+    }
+
+      .zed-hero__text {
+      font-size: clamp(0.75rem, 3.7vw, 1rem);
+      max-width: none;
+      letter-spacing: 0;
+    }
+
+    .zed-hero__scroll {
+      width: 2.5rem;
+      height: 2.75rem;
+      bottom: 1.25rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .zed-hero__ripple {
+      display: none;
+    }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  (function () {
+    'use strict';
+
+    document.querySelectorAll('[data-hero-scroll]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var section = btn.closest('.shopify-section');
+        var next = section && section.nextElementSibling;
+        if (next) next.scrollIntoView({ behavior: 'smooth' });
+      });
+    });
+
+    // ─── Title ring: the words wrap around a turning 3D cylinder ──────
+    // Every letter sits on the cylinder at its own angle, so the text itself curves
+    // with the ring. Mouse X turns the ring, mouse Y tilts it.
+    (function () {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      document.querySelectorAll('[data-hero-ring]').forEach(function (title) {
+        var ring = title.querySelector('.zed-hero__ring');
+        var words = Array.prototype.slice.call(title.querySelectorAll('.zed-hero__word'));
+        if (!ring || words.length < 2) return;
+        var hero = title.closest('.zed-hero') || title;
+
+        // Screen readers keep the plain title; the letters are decoration
+        title.setAttribute('aria-label', words.map(function (w) { return w.textContent.trim(); }).join(' '));
+        ring.setAttribute('aria-hidden', 'true');
+
+        var chars = [];
+        words.forEach(function (w, wi) {
+          var text = w.textContent.trim();
+          w.textContent = '';
+          Array.from(text).forEach(function (ch) {
+            var span = document.createElement('span');
+            span.className = 'zed-hero__ch';
+            span.textContent = ch === ' ' ? ' ' : ch;
+            w.appendChild(span);
+            chars.push({ el: span, word: wi, a: 0 });
+          });
+        });
+        title.classList.add('is-ring');
+
+        var radius = 0, startA = 0;
+        function measure() {
+          var widths = words.map(function () { return 0; });
+          chars.forEach(function (c) { c.w = c.el.offsetWidth; widths[c.word] += c.w; });
+          var sum = widths.reduce(function (x, y) { return x + y; }, 0);
+          var fs = parseFloat(getComputedStyle(title).fontSize) || 60;
+          // A roomy ring: the front word takes a gentle arc, the rest wraps behind
+          radius = Math.max((sum + fs * 0.9 * words.length) / (Math.PI * 2), Math.max.apply(null, widths) * 0.95);
+          var gap = (Math.PI * 2 * radius - sum) / words.length;
+          var cursor = 0, wordCenter = [];
+          words.forEach(function (w, wi) {
+            var first = cursor;
+            chars.forEach(function (c) {
+              if (c.word !== wi) return;
+              c.mid = cursor + c.w / 2;
+              cursor += c.w;
+            });
+            wordCenter[wi] = (first + cursor) / 2;
+            cursor += gap;
+          });
+          chars.forEach(function (c) {
+            c.a = c.mid / radius * 180 / Math.PI;
+            c.el.style.transform = 'rotateY(' + c.a.toFixed(2) + 'deg) translateZ(' + radius.toFixed(1) + 'px) translate(-50%, -50%)';
+          });
+          startA = -(wordCenter[0] / radius * 180 / Math.PI);  // first word faces us at the start
+        }
+        measure();
+        window.addEventListener('resize', measure);
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+
+        var spin = 0;              // auto rotation (deg)
+        var turn = 0, tTurn = 0;   // mouse X → extra turn
+        var tilt = -10, tTilt = -10; // mouse Y → ring tilt
+        var last = performance.now();
+        var visible = true;
+
+        window.addEventListener('pointermove', function (e) {
+          if (e.pointerType === 'touch') return;
+          var r = hero.getBoundingClientRect();
+          if (e.clientY < r.top || e.clientY > r.bottom) return;
+          var nx = (e.clientX - r.left) / r.width * 2 - 1;
+          var ny = (e.clientY - r.top) / r.height * 2 - 1;
+          tTurn = nx * 80;
+          tTilt = -10 + ny * 16;
+        }, { passive: true });
+
+        function frame(now) {
+          var dt = Math.min(0.05, (now - last) / 1000);
+          last = now;
+          spin -= dt * 14;                       // slow, continuous turn
+          turn += (tTurn - turn) * 0.06;
+          tilt += (tTilt - tilt) * 0.06;
+          var rot = startA + spin + turn;
+          ring.style.transform = 'translateZ(' + (-radius).toFixed(1) + 'px) rotateX(' + tilt.toFixed(2) + 'deg) rotateY(' + rot.toFixed(2) + 'deg)';
+          chars.forEach(function (c) {
+            var front = (Math.cos((c.a + rot) * Math.PI / 180) + 1) / 2;  // 1 facing us … 0 behind
+            c.el.style.opacity = (0.14 + Math.pow(front, 1.5) * 0.86).toFixed(3);
+          });
+          if (visible) window.requestAnimationFrame(frame);
+        }
+
+        if ('IntersectionObserver' in window) {
+          new IntersectionObserver(function (en) {
+            var was = visible;
+            visible = en[0].isIntersecting;
+            if (visible && !was) { last = performance.now(); window.requestAnimationFrame(frame); }
+          }).observe(hero);
+        }
+        window.requestAnimationFrame(frame);
+      });
+    })();
+
+    // ─── Water ripple (WebGL, no libraries) ─────────────────────────
+    var finePointer = window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 750px)');
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (!finePointer.matches || reduced.matches) return;
+
+    var MAX_DROPS = 10;
+    var LIFE = 1.5; // seconds a ripple lives
+
+    var VERT = 'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
+    var FRAG = [
+      'precision mediump float;',
+      'varying vec2 v;',
+      'uniform sampler2D tex;',
+      'uniform vec2 scale;uniform vec2 offset;uniform float aspect;uniform float time;',
+      'uniform vec3 drops[' + MAX_DROPS + '];',
+      'void main(){',
+      '  vec2 uv=vec2(v.x,1.-v.y);',
+      '  vec2 pa=vec2(uv.x*aspect,uv.y);',
+      '  vec2 disp=vec2(0.);float light=0.;',
+      '  for(int i=0;i<' + MAX_DROPS + ';i++){',
+      '    vec3 d=drops[i];float age=time-d.z;',
+      '    if(age<0.||age>' + LIFE.toFixed(1) + ')continue;',
+      '    vec2 dir=pa-vec2(d.x*aspect,d.y);float dist=length(dir);',
+      '    float r=age*.16;float k=dist-r;',
+      '    float fade=1.-age/' + LIFE.toFixed(1) + ';fade*=fade;',
+      '    float w=sin(k*95.)*exp(-k*k*1800.)*fade;',
+      '    disp+=normalize(dir+1e-5)*w*.0019;light+=w*.016;',
+      '  }',
+      '  vec3 c=texture2D(tex,offset+(uv+disp)*scale).rgb;',
+      '  gl_FragColor=vec4(c+light,1.);',
+      '}'
+    ].join('\n');
+
+    function initHero(hero) {
+      if (hero.getAttribute('data-hero-ripple') === 'false') return;
+      var canvas = hero.querySelector('[data-hero-canvas]');
+      var img = hero.querySelector('.zed-hero__img');
+      if (!canvas || !img) return;
+
+      var gl = canvas.getContext('webgl', { alpha: false, antialias: false, premultipliedAlpha: false });
+      if (!gl) return;
+
+      function shader(type, src) {
+        var s = gl.createShader(type);
+        gl.shaderSource(s, src);
+        gl.compileShader(s);
+        return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null;
+      }
+      var vs = shader(gl.VERTEX_SHADER, VERT);
+      var fs = shader(gl.FRAGMENT_SHADER, FRAG);
+      if (!vs || !fs) return;
+      var prog = gl.createProgram();
+      gl.attachShader(prog, vs);
+      gl.attachShader(prog, fs);
+      gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+      gl.useProgram(prog);
+
+      var buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+      var loc = gl.getAttribLocation(prog, 'p');
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+      var u = {
+        scale: gl.getUniformLocation(prog, 'scale'),
+        offset: gl.getUniformLocation(prog, 'offset'),
+        aspect: gl.getUniformLocation(prog, 'aspect'),
+        time: gl.getUniformLocation(prog, 'time'),
+        drops: gl.getUniformLocation(prog, 'drops')
+      };
+
+      var drops = new Float32Array(MAX_DROPS * 3);
+      for (var i = 0; i < MAX_DROPS; i++) drops[i * 3 + 2] = -100;
+      var next = 0;
+      var t0 = performance.now();
+      var lastDrop = { x: -1, y: -1, t: 0 };
+      var imgW = 1, imgH = 1;
+      var focalX = (parseFloat(hero.getAttribute('data-focal-x')) || 50) / 100;
+      var ready = false, running = false, visible = true;
+
+      function now() { return (performance.now() - t0) / 1000; }
+
+      function resize() {
+        var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        var w = Math.round(canvas.clientWidth * dpr);
+        var h = Math.round(canvas.clientHeight * dpr);
+        if (!w || !h) return;
+        canvas.width = w;
+        canvas.height = h;
+        gl.viewport(0, 0, w, h);
+        // Emulate object-fit: cover + object-position
+        var box = w / h, im = imgW / imgH, sx = 1, sy = 1;
+        if (box > im) { sy = im / box; } else { sx = box / im; }
+        gl.uniform2f(u.scale, sx, sy);
+        gl.uniform2f(u.offset, (1 - sx) * focalX, (1 - sy) * 0.5);
+        gl.uniform1f(u.aspect, box);
+        draw();
+      }
+
+      function draw() {
+        if (!ready) return;
+        gl.uniform1f(u.time, now());
+        gl.uniform3fv(u.drops, drops);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      }
+
+      function active() {
+        var t = now();
+        for (var i = 0; i < MAX_DROPS; i++) if (t - drops[i * 3 + 2] < LIFE) return true;
+        return false;
+      }
+
+      function loop() {
+        draw();
+        if (active() && visible) {
+          requestAnimationFrame(loop);
+        } else {
+          running = false;
+          draw();
+        }
+      }
+
+      function kick() {
+        if (!running && ready && visible) {
+          running = true;
+          requestAnimationFrame(loop);
+        }
+      }
+
+      hero.addEventListener('pointermove', function (e) {
+        if (!ready || e.pointerType !== 'mouse') return;
+        var r = canvas.getBoundingClientRect();
+        var x = (e.clientX - r.left) / r.width;
+        var y = (e.clientY - r.top) / r.height;
+        var t = now();
+        var dx = (x - lastDrop.x) * (r.width / r.height), dy = y - lastDrop.y;
+        if (dx * dx + dy * dy < 0.0016 && t - lastDrop.t < 0.12) return;
+        lastDrop = { x: x, y: y, t: t };
+        drops[next * 3] = x;
+        drops[next * 3 + 1] = y;
+        drops[next * 3 + 2] = t;
+        next = (next + 1) % MAX_DROPS;
+        kick();
+      }, { passive: true });
+
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(function (entries) {
+          visible = entries[0].isIntersecting;
+        }).observe(hero);
+      }
+
+      var src = img.currentSrc || img.src;
+      var tex = new Image();
+      tex.crossOrigin = 'anonymous';
+      tex.decoding = 'async';
+      tex.onload = function () {
+        imgW = tex.naturalWidth;
+        imgH = tex.naturalHeight;
+        var t = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, t);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        try {
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, tex);
+        } catch (err) {
+          return; // CORS-tainted image: keep the static <img>
+        }
+        ready = true;
+        resize();
+        canvas.classList.add('is-ready');
+      };
+      tex.src = src;
+
+      var rt;
+      window.addEventListener('resize', function () {
+        clearTimeout(rt);
+        rt = setTimeout(resize, 150);
+      });
+    }
+
+    function start() {
+      document.querySelectorAll('.zed-hero').forEach(function (hero) {
+        var img = hero.querySelector('.zed-hero__img');
+        if (img && !img.complete) {
+          img.addEventListener('load', function () { initHero(hero); }, { once: true });
+        } else {
+          initHero(hero);
+        }
+      });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', start);
+    } else {
+      start();
+    }
+  })();
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "t:general.hero",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:labels.hero_image",
+      "info": "t:info.hero_image"
+    },
+    {
+      "type": "image_picker",
+      "id": "mobile_image",
+      "label": "t:labels.hero_mobile_image"
+    },
+    {
+      "type": "range",
+      "id": "desktop_focal",
+      "label": "t:labels.hero_focal_desktop",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 50
+    },
+    {
+      "type": "range",
+      "id": "mobile_focal",
+      "label": "t:labels.hero_focal_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 50
+    },
+    {
+      "type": "range",
+      "id": "overlay",
+      "label": "t:labels.hero_overlay",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 55
+    },
+    {
+      "type": "checkbox",
+      "id": "empty",
+      "label": "t:labels.hero_empty",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "ripple",
+      "label": "t:labels.hero_ripple",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "line_1",
+      "label": "t:labels.hero_line_1"
+    },
+    {
+      "type": "text",
+      "id": "line_2",
+      "label": "t:labels.hero_line_2"
+    },
+    {
+      "type": "text",
+      "id": "line_3",
+      "label": "t:labels.hero_line_3"
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "t:labels.hero_text"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "t:labels.button_label"
+    },
+    {
+      "type": "url",
+      "id": "button_url",
+      "label": "t:labels.button_url"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:general.hero"
+    }
+  ]
+}
+{% endschema %}

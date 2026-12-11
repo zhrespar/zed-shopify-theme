@@ -1,0 +1,177 @@
+{%- comment -%}
+  sections/zed-philosophy.liquid
+  ZED — Marka felsefesi. Resmî İngilizce slogan büyük, Türkçe karşılığı altında küçük.
+  Deep Olive zemin, ortada resmî ZED logo sembolü (assets/zed-logo-symbol.png — zed-logo.png'den
+  kırpılmış, şeffaf, orijinal oranlı), scroll reveal (snippets/zed-motion.liquid).
+{%- endcomment -%}
+
+{%- liquid
+  assign label = section.settings.label
+  if label == blank
+    assign label = 'philosophy.label' | t
+  endif
+
+  assign slogan = section.settings.slogan
+  if slogan == blank
+    assign slogan = 'philosophy.slogan_en' | t
+  endif
+
+  assign translation = section.settings.translation
+  if translation == blank
+    assign translation = 'philosophy.slogan_tr' | t
+  endif
+
+  assign slogan_lines = slogan | split: ', '
+-%}
+
+<section class="zed-philosophy full-width" aria-labelledby="PhilosophyTitle-{{ section.id }}">
+  <div class="zed-philosophy__inner">
+    <div class="zed-philosophy__logo" data-reveal>
+      <img
+        src="{{ 'zed-logo-symbol.png' | asset_url }}"
+        alt="{{ shop.name | escape }}"
+        width="683"
+        height="445"
+        loading="lazy"
+        decoding="async"
+      >
+    </div>
+
+    <p class="zed-philosophy__label" data-reveal>{{ label | escape_once }}</p>
+
+    <h2 class="zed-philosophy__slogan" id="PhilosophyTitle-{{ section.id }}" lang="en">
+      {%- for line in slogan_lines -%}
+        <span class="zed-philosophy__line" data-reveal style="--reveal-delay: {{ forloop.index | times: 140 }}ms">
+          {{- line | escape_once -}}{%- unless forloop.last -%},{%- endunless -%}
+        </span>
+      {%- endfor -%}
+    </h2>
+
+    <p class="zed-philosophy__translation" lang="tr" data-reveal style="--reveal-delay: 560ms">
+      {{- translation | escape_once -}}
+    </p>
+
+    {%- if section.settings.button_label != blank and section.settings.button_url != blank -%}
+      <a href="{{ section.settings.button_url }}" class="zed-link-arrow zed-philosophy__link" data-reveal style="--reveal-delay: 680ms">
+        {{- section.settings.button_label | escape -}}
+        <svg width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M3 9h12M11 5l4 4-4 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    {%- endif -%}
+  </div>
+</section>
+
+{% stylesheet %}
+  .zed-philosophy {
+    position: relative;
+    overflow: hidden;
+    background: var(--color-deep-olive);
+    color: var(--color-ivory);
+    padding: clamp(6rem, 14vw, 11rem) clamp(1.25rem, 5vw, 5rem);
+    text-align: center;
+  }
+
+  .zed-philosophy__logo {
+    margin-bottom: clamp(2.5rem, 5vw, 3.75rem);
+  }
+
+  .zed-philosophy__logo img {
+    display: block;
+    width: clamp(9rem, 17vw, 14rem);
+    height: auto;
+    aspect-ratio: 683 / 445;
+  }
+
+  .zed-philosophy__inner {
+    position: relative;
+    max-width: 68rem;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .zed-philosophy__label {
+    margin-bottom: clamp(2rem, 4vw, 3rem);
+    font-size: 0.6875rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-pale-sage);
+  }
+
+  .zed-philosophy__slogan {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15em;
+    margin: 0;
+    font-family: var(--font-body--family);
+    font-weight: 500;
+    font-size: clamp(1.75rem, 4.6vw, 4.25rem);
+    line-height: 1.2;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .zed-philosophy__line {
+    display: block;
+  }
+
+  .zed-philosophy__translation {
+    max-width: 36rem;
+    margin-top: clamp(1.75rem, 3.5vw, 2.5rem);
+    font-size: clamp(0.9375rem, 1.2vw, 1.0625rem);
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    line-height: 1.7;
+    color: var(--color-mist-green);
+    opacity: 0.85;
+  }
+
+  .zed-philosophy__link {
+    margin-top: 2.5rem;
+    color: var(--color-ivory);
+  }
+
+  @media (max-width: 749px) {
+    .zed-philosophy__slogan {
+      letter-spacing: 0.08em;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.philosophy",
+  "settings": [
+    {
+      "type": "text",
+      "id": "label",
+      "label": "t:labels.label"
+    },
+    {
+      "type": "text",
+      "id": "slogan",
+      "label": "t:labels.slogan_en"
+    },
+    {
+      "type": "text",
+      "id": "translation",
+      "label": "t:labels.slogan_tr"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "t:labels.button_label"
+    },
+    {
+      "type": "url",
+      "id": "button_url",
+      "label": "t:labels.button_url"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:general.philosophy"
+    }
+  ]
+}
+{% endschema %}

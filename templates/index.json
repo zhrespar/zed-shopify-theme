@@ -1,0 +1,79 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "zed-hero": {
+      "type": "zed-hero",
+      "settings": {
+        "empty": false
+      }
+    },
+    "zed-brand-intro": {
+      "type": "zed-brand-intro",
+      "settings": {},
+      "blocks": {
+        "pillar-1": {
+          "type": "pillar",
+          "settings": {}
+        },
+        "pillar-2": {
+          "type": "pillar",
+          "settings": {}
+        },
+        "pillar-3": {
+          "type": "pillar",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "pillar-1",
+        "pillar-2",
+        "pillar-3"
+      ]
+    },
+    "zed-featured-collections": {
+      "type": "zed-featured-collections",
+      "settings": {
+        "collection_1": "kakao-dunyasi",
+        "collection_2": "matcha-dunyasi",
+        "collection_3": "cilek-dunyasi",
+        "collection_4": "vanilya-dunyasi"
+      }
+    },
+    "zed-philosophy": {
+      "type": "zed-philosophy",
+      "settings": {}
+    },
+    "zed-world-teaser": {
+      "type": "zed-world-teaser",
+      "settings": {}
+    },
+    "zed-trust": {
+      "type": "zed-trust",
+      "settings": {}
+    },
+    "zed-kit-story": {
+      "type": "zed-kit-story",
+      "settings": {
+        "product": "zed-pilates-wellness-kit"
+      }
+    }
+  },
+  "order": [
+    "zed-hero",
+    "zed-brand-intro",
+    "zed-kit-story",
+    "zed-featured-collections",
+    "zed-trust",
+    "zed-world-teaser",
+    "zed-philosophy"
+  ]
+}
+

@@ -1,0 +1,525 @@
+/** Critical CSS for the ZED Sport Lifestyle theme.
+ * Loaded on every page — keep this file lean.
+ * Per-section styles live in each section's {% stylesheet %} block.
+ */
+
+/* ─── Reset (Josh Comeau inspired) ───────────────────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  min-height: 100svh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html:has(dialog[scroll-lock][open], details[scroll-lock][open]),
+html:has(body.nav-open) {
+  overflow: hidden;
+}
+
+img,
+picture,
+video,
+canvas,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+video {
+  height: auto;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+input,
+textarea,
+select {
+  font: inherit;
+  border-radius: var(--style-border-radius-inputs);
+}
+
+select {
+  background-color: var(--color-background);
+  color: currentcolor;
+}
+
+dialog {
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+}
+
+p {
+  text-wrap: pretty;
+}
+
+p,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  overflow-wrap: break-word;
+}
+
+p:empty {
+  display: none;
+}
+
+:is(p, h1, h2, h3, h4, h5, h6):first-child,
+:empty:first-child + :where(p, h1, h2, h3, h4, h5, h6) {
+  margin-block-start: 0;
+}
+
+:is(p, h1, h2, h3, h4, h5, h6):last-child,
+:where(p, h1, h2, h3, h4, h5, h6) + :has(+ :empty:last-child) {
+  margin-block-end: 0;
+}
+
+/* ─── Base Typography ─────────────────────────────────────────────── */
+body {
+  font-family: var(--font-body--family);
+  font-style: var(--font-body--style);
+  font-weight: var(--font-body--weight);
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading--family);
+  font-style: normal;
+  font-weight: var(--font-heading--weight);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+/* One family everywhere: form controls and buttons inherit it too */
+button,
+input,
+textarea,
+select {
+  font-family: inherit;
+}
+
+a {
+  color: inherit;
+}
+
+/* ─── Skip to Content ─────────────────────────────────────────────── */
+.skip-to-content {
+  position: absolute;
+  top: -100%;
+  left: 1rem;
+  z-index: 9999;
+  padding: 0.5rem 1rem;
+  background: var(--color-dark-walnut);
+  color: var(--color-white);
+  font-size: 0.875rem;
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+  transition: top var(--transition-fast);
+}
+
+.skip-to-content:focus {
+  top: 1rem;
+}
+
+/* ─── Section Grid System ─────────────────────────────────────────── */
+
+/**
+ * Every .shopify-section is a 3-column grid:
+ *   [page-margin] [constrained-content] [page-margin]
+ *
+ * Default: children go in the central column.
+ * .full-width children span all 3 columns (true viewport width).
+ */
+.shopify-section {
+  --content-width: min(
+    calc(var(--page-width) - var(--page-margin) * 2),
+    calc(100% - var(--page-margin) * 2)
+  );
+  --content-margin: minmax(var(--page-margin), 1fr);
+  --content-grid: var(--content-margin) var(--content-width) var(--content-margin);
+
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--content-grid);
+  width: 100%;
+}
+
+.shopify-section > * {
+  grid-column: 2;
+}
+
+.shopify-section > .full-width {
+  grid-column: 1 / -1;
+}
+
+.shopify-section-group-header-group,
+.shopify-section-group-footer-group,
+.shopify-section:has(> .zed-hero),
+.shopify-section:has(> .site-header),
+.shopify-section:has(> .zed-footer) {
+  width: 100%;
+  max-width: 100%;
+  padding-inline: 0;
+  margin-inline: 0;
+}
+
+/* ─── Header Positioning ──────────────────────────────────────────── */
+
+/**
+ * The header is position:fixed — it floats above all content.
+ * Its .shopify-section wrapper collapses to 0 height.
+ *
+ * On pages WITHOUT a hero (.zed-hero), the main content needs top
+ * padding so it doesn't start behind the fixed header.
+ */
+main#MainContent {
+  flex: 1;
+}
+
+/* Non-hero pages: push content below fixed header */
+body:not(:has(.zed-hero)) main#MainContent {
+  padding-top: var(--header-height);
+}
+
+/* ─── Global ZED Button Styles ────────────────────────────────────── */
+.zed-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  padding: 0.875rem 2rem;
+  font-family: var(--font-body--family);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  border: 1px solid currentColor;
+  cursor: pointer;
+  background: transparent;
+  transition: background var(--transition-base),
+              color var(--transition-base),
+              border-color var(--transition-base),
+              gap var(--transition-base);
+}
+
+.zed-btn--primary {
+  background: var(--color-dark-walnut);
+  color: var(--color-ivory);
+  border-color: var(--color-dark-walnut);
+}
+
+.zed-btn--primary:hover {
+  background: var(--color-chestnut);
+  border-color: var(--color-chestnut);
+}
+
+.zed-btn--outline {
+  background: transparent;
+  color: var(--color-dark-walnut);
+  border-color: var(--color-dark-walnut);
+}
+
+.zed-btn--outline:hover {
+  background: var(--color-dark-walnut);
+  color: var(--color-ivory);
+}
+
+/* ─── Shared ZED components (qty, breadcrumb, empty state, rich text) ─ */
+.zed-qty {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid rgba(88, 47, 14, 0.2);
+  min-height: 3.25rem;
+}
+
+.zed-qty__btn {
+  width: 2.5rem;
+  height: 100%;
+  min-height: 2.75rem;
+  border: 0;
+  background: transparent;
+  font-size: 1rem;
+  color: inherit;
+  cursor: pointer;
+}
+
+.zed-qty__input {
+  width: 2.75rem;
+  border: 0;
+  background: transparent;
+  text-align: center;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.zed-qty__input::-webkit-outer-spin-button,
+.zed-qty__input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.zed-rte {
+  padding-top: 0.875rem;
+  font-size: 0.9375rem;
+  line-height: 1.7;
+  color: #4a443e;
+}
+
+.zed-rte > * + * {
+  margin-top: 0.875rem;
+}
+
+.zed-rte img {
+  height: auto;
+}
+
+.zed-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 0.6875rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-stone);
+}
+
+.zed-breadcrumb a {
+  text-decoration: none;
+}
+
+.zed-breadcrumb a:hover {
+  color: var(--color-charcoal);
+}
+
+.zed-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.25rem;
+  padding: var(--space-lg) 0;
+  color: var(--color-stone);
+}
+
+/* ─── Shared page shell for non-hero pages ───────────────────────── */
+.zed-page {
+  padding: clamp(2rem, 5vw, 4rem) clamp(1rem, 4vw, 4rem) var(--space-xl);
+  background: var(--color-ivory);
+  color: var(--color-charcoal);
+}
+
+.zed-page__title {
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  color: var(--color-dark-walnut);
+}
+
+.zed-input {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid rgba(88, 47, 14, 0.2);
+  background: var(--color-white);
+  color: var(--color-charcoal);
+}
+
+.zed-input:focus-visible,
+.zed-btn:focus-visible,
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--color-caramel);
+  outline-offset: 2px;
+}
+
+html,
+body {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+.zed-grid {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(2rem, 3vw, 3rem) clamp(0.75rem, 1.5vw, 1.5rem);
+}
+
+@media (max-width: 1100px) {
+  .zed-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 749px) {
+  .zed-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ─── Rounded photo frames (all pages) ──────────────────────────── */
+:root {
+  --radius-media: 18px;
+}
+
+.zed-card__media,
+.zed-cart__image,
+.zed-pdp__media,
+.zed-cols__media,
+.zed-kit__media,
+.zed-world__media,
+.zed-col-card,
+.zed-product-card__image-wrap,
+.zed-rte img,
+.zed-page img {
+  border-radius: var(--radius-media);
+  overflow: hidden;
+}
+
+@media (max-width: 749px) {
+  :root {
+    --radius-media: 14px;
+  }
+}
+
+/* ─── Motion system (see snippets/zed-motion.liquid) ─────────────── */
+.js [data-reveal] {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 0.9s cubic-bezier(0.22, 0.61, 0.36, 1) var(--reveal-delay, 0ms),
+    transform 0.9s cubic-bezier(0.22, 0.61, 0.36, 1) var(--reveal-delay, 0ms);
+}
+
+.js [data-reveal="mask"] {
+  opacity: 1;
+  transform: none;
+  clip-path: inset(18% 0 0 0 round var(--radius-media));
+  transition: clip-path 1.3s cubic-bezier(0.65, 0, 0.35, 1) var(--reveal-delay, 0ms);
+}
+
+.js [data-reveal="mask"] img {
+  transform: scale(1.12);
+  transition: transform 1.6s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.js [data-reveal].is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+.js [data-reveal="mask"].is-visible {
+  clip-path: inset(0 0 0 0 round var(--radius-media));
+}
+
+.js [data-reveal="mask"].is-visible img {
+  transform: scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js [data-reveal],
+  .js [data-reveal="mask"],
+  .js [data-reveal="mask"] img {
+    opacity: 1;
+    transform: none;
+    clip-path: none;
+  }
+}
+
+.zed-eyebrow {
+  font-size: 0.6875rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+.zed-link-arrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding-bottom: 0.375rem;
+  border-bottom: 1px solid currentColor;
+  font-size: 0.8125rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: gap var(--transition-base);
+}
+
+.zed-link-arrow:hover {
+  gap: 1.125rem;
+}
+
+/* Shopify politika sayfaları (gizlilik, iade vb.) — okunaklı, küçük tipografi */
+.shopify-policy__container {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: calc(var(--header-height, 4.5rem) + 2rem) clamp(1.25rem, 5vw, 2rem) 4rem;
+  font-size: 0.875rem;
+  line-height: 1.75;
+  color: #3a1e0c;
+}
+.shopify-policy__title h1 {
+  margin: 0 0 1.75rem;
+  font-size: clamp(1.5rem, 4vw, 2rem);
+  line-height: 1.2;
+  font-weight: 500;
+}
+.shopify-policy__body h2, .shopify-policy__body h3, .shopify-policy__body strong:only-child {
+  display: block;
+  margin: 2rem 0 0.6rem;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.shopify-policy__body p, .shopify-policy__body li { margin: 0 0 0.85rem; font-size: 0.875rem; }
+.shopify-policy__body ul, .shopify-policy__body ol { padding-left: 1.2rem; margin: 0 0 1rem; }
+.shopify-policy__body a { color: #6b3f22; text-decoration: underline; text-underline-offset: 2px; word-break: break-word; }
+@media (max-width: 600px) {
+  .shopify-policy__container { font-size: 0.8125rem; }
+  .shopify-policy__body p, .shopify-policy__body li { font-size: 0.8125rem; line-height: 1.7; }
+  .shopify-policy__body h2, .shopify-policy__body h3 { font-size: 0.9375rem; }
+}

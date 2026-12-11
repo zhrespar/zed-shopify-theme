@@ -1,0 +1,174 @@
+{% doc %}
+  Renders a minimal ZED product card using real Shopify product data.
+
+  @param {product} product - The product to render
+  @param {string} [sizes] - The sizes attribute for the responsive image
+  @param {boolean} [eager] - Load the image eagerly (first row)
+
+  @example
+  {% render 'zed-product-card', product: product, sizes: '(max-width: 749px) 50vw, 25vw' %}
+{% enddoc %}
+
+{%- liquid
+  assign image_sizes = sizes | default: '(max-width: 749px) 50vw, (max-width: 1100px) 33vw, 25vw'
+  assign loading = 'lazy'
+  if eager
+    assign loading = 'eager'
+  endif
+  assign second_image = product.images[1]
+-%}
+
+<article class="zed-card">
+  <a href="{{ product.url }}" class="zed-card__link">
+    <div class="zed-card__media">
+      {%- if product.featured_image -%}
+        {{
+          product.featured_image
+          | image_url: width: 900
+          | image_tag:
+            class: 'zed-card__img',
+            loading: loading,
+            widths: '300, 450, 600, 900',
+            sizes: image_sizes,
+            alt: product.featured_image.alt | default: product.title
+        }}
+        {%- if second_image -%}
+          {{
+            second_image
+            | image_url: width: 900
+            | image_tag:
+              class: 'zed-card__img zed-card__img--hover',
+              loading: 'lazy',
+              widths: '300, 450, 600, 900',
+              sizes: image_sizes,
+              alt: ''
+          }}
+        {%- endif -%}
+      {%- else -%}
+        {{ 'product-1' | placeholder_svg_tag: 'zed-card__img zed-card__placeholder' }}
+      {%- endif -%}
+
+      {%- unless product.available -%}
+        <span class="zed-card__badge">{{ 'product.sold_out' | t }}</span>
+      {%- else -%}
+        {%- if product.compare_at_price > product.price -%}
+          <span class="zed-card__badge zed-card__badge--sale">{{ 'product.sale' | t }}</span>
+        {%- endif -%}
+      {%- endunless -%}
+    </div>
+
+    <div class="zed-card__info">
+      <h3 class="zed-card__title">{{ product.title | escape }}</h3>
+      <p class="zed-card__price">
+        {%- if product.price_varies -%}
+          {{ 'product.from_price' | t: price: product.price_min | money }}
+        {%- else -%}
+          {{ product.price | money }}
+        {%- endif -%}
+        {%- if product.compare_at_price > product.price -%}
+          <s class="zed-card__compare">
+            <span class="visually-hidden">{{ 'product.regular_price' | t }}</span>
+            {{- product.compare_at_price | money -}}
+          </s>
+        {%- endif -%}
+      </p>
+    </div>
+  </a>
+</article>
+
+{% stylesheet %}
+  .zed-card {
+    min-width: 0;
+  }
+
+  .zed-card__link {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+    color: var(--color-charcoal);
+    text-decoration: none;
+  }
+
+  .zed-card__media {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    background: var(--color-soft-grey);
+  }
+
+  .zed-card__img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: opacity var(--transition-base), transform var(--transition-slow);
+  }
+
+  .zed-card__img--hover {
+    opacity: 0;
+  }
+
+  @media (hover: hover) {
+    .zed-card__link:hover .zed-card__img {
+      transform: scale(1.025);
+    }
+
+    .zed-card__link:hover .zed-card__img--hover {
+      opacity: 1;
+    }
+  }
+
+  .zed-card__placeholder {
+    fill: var(--color-taupe);
+    background: var(--color-soft-grey);
+  }
+
+  .zed-card__badge {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.75rem;
+    padding: 0.3rem 0.6rem;
+    font-size: 0.625rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    background: var(--color-ivory);
+    color: var(--color-charcoal);
+  }
+
+  .zed-card__badge--sale {
+    background: var(--color-rosewood);
+    color: var(--color-white);
+  }
+
+  .zed-card__info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .zed-card__title {
+    font-family: var(--font-body--family);
+    font-size: 0.875rem;
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    line-height: 1.4;
+  }
+
+  .zed-card__price {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    font-size: 0.8125rem;
+    color: var(--color-stone);
+  }
+
+  .zed-card__compare {
+    opacity: 0.7;
+  }
+
+  .zed-card__link:focus-visible {
+    outline: 1px solid var(--color-dark-walnut);
+    outline-offset: 4px;
+  }
+{% endstylesheet %}

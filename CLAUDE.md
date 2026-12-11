@@ -1,0 +1,1 @@
+/Users/zahra.es/Documents/ZED/zed-theme/AGENTS.md

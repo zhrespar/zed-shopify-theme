@@ -1,0 +1,166 @@
+{%- comment -%}
+  sections/collection.liquid
+  ZED — Mağaza / koleksiyon ürün listesi. Gerçek Shopify koleksiyon verisi.
+{%- endcomment -%}
+
+{%- liquid
+  assign per_page = section.settings.products_per_page
+  assign sort_by = collection.sort_by | default: collection.default_sort_by
+-%}
+
+<div class="zed-plp full-width">
+  <header class="zed-plp__header">
+    <nav class="zed-breadcrumb" aria-label="{{ 'general.breadcrumb' | t }}">
+      <a href="{{ routes.root_url }}">{{ 'navigation.home' | t }}</a>
+      <span aria-hidden="true">/</span>
+      {%- if collection.handle == 'all' -%}
+        <span aria-current="page">{{ 'navigation.shop' | t }}</span>
+      {%- else -%}
+        <a href="{{ routes.collections_url }}">{{ 'navigation.collections' | t }}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{{ collection.title | escape }}</span>
+      {%- endif -%}
+    </nav>
+    <h1 class="zed-plp__title">
+      {%- if collection.handle == 'all' -%}
+        {{ 'navigation.shop' | t }}
+      {%- else -%}
+        {{ collection.title | escape }}
+      {%- endif -%}
+    </h1>
+    {%- if collection.description != blank -%}
+      <div class="zed-plp__desc">{{ collection.description | strip_html | truncatewords: 30 }}</div>
+    {%- endif -%}
+  </header>
+
+  {%- paginate collection.products by per_page -%}
+    <div class="zed-plp__toolbar">
+      <p class="zed-plp__count">{{ 'collection.product_count' | t: count: collection.products_count }}</p>
+
+      <form class="zed-plp__sort" method="get">
+        {%- for filter in collection.filters -%}
+          {%- for value in filter.active_values -%}
+            <input type="hidden" name="{{ value.param_name }}" value="{{ value.value }}">
+          {%- endfor -%}
+        {%- endfor -%}
+        <label for="SortBy-{{ section.id }}">{{ 'collection.sort_by' | t }}</label>
+        <select id="SortBy-{{ section.id }}" name="sort_by" data-auto-submit>
+          {%- for option in collection.sort_options -%}
+            <option value="{{ option.value }}" {% if option.value == sort_by %}selected{% endif %}>
+              {{- option.name | escape -}}
+            </option>
+          {%- endfor -%}
+        </select>
+        <noscript><button type="submit" class="zed-btn zed-btn--outline">{{ 'collection.apply' | t }}</button></noscript>
+      </form>
+    </div>
+
+    {%- if collection.products.size > 0 -%}
+      <ul class="zed-grid" role="list">
+        {%- for product in collection.products -%}
+          <li>
+            {%- if forloop.index <= 4 -%}
+              {% render 'zed-product-card', product: product, eager: true %}
+            {%- else -%}
+              {% render 'zed-product-card', product: product %}
+            {%- endif -%}
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- else -%}
+      <div class="zed-empty">
+        <p>{{ 'collection.empty' | t }}</p>
+        <a href="{{ routes.all_products_collection_url }}" class="zed-btn zed-btn--outline">{{ 'collection.view_all' | t }}</a>
+      </div>
+    {%- endif -%}
+
+    {% render 'zed-pagination', paginate: paginate %}
+  {%- endpaginate -%}
+</div>
+
+{% stylesheet %}
+  .zed-plp {
+    padding: clamp(2rem, 5vw, 4rem) clamp(1rem, 4vw, 4rem) var(--space-xl);
+    background: var(--color-ivory);
+  }
+
+  .zed-plp__header {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+  }
+
+  .zed-plp__title {
+    font-size: clamp(1.75rem, 3vw, 2.5rem);
+    color: var(--color-dark-walnut);
+  }
+
+  .zed-plp__desc {
+    max-width: 38rem;
+    font-size: 0.9375rem;
+    color: var(--color-stone);
+  }
+
+  .zed-plp__toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.875rem 0;
+    margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+    border-block: 1px solid rgba(88, 47, 14, 0.12);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-stone);
+  }
+
+  .zed-plp__sort {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .zed-plp__sort select {
+    border: 0;
+    background: transparent;
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-charcoal);
+    cursor: pointer;
+  }
+
+  @media (max-width: 749px) {
+    .zed-plp__sort label {
+      display: none;
+    }
+  }
+
+{% endstylesheet %}
+
+{% javascript %}
+  document.querySelectorAll('[data-auto-submit]').forEach(function (el) {
+    el.addEventListener('change', function () {
+      el.form.submit();
+    });
+  });
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "t:general.collection",
+  "settings": [
+    {
+      "type": "range",
+      "id": "products_per_page",
+      "label": "t:labels.products_count",
+      "min": 8,
+      "max": 48,
+      "step": 4,
+      "default": 24
+    }
+  ]
+}
+{% endschema %}

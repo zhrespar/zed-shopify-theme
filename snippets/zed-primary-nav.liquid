@@ -1,0 +1,133 @@
+{% doc %}
+  Renders the primary ZED storefront navigation in Turkish/English via locale files.
+
+  @param {string} link_class - CSS class for each anchor
+  @param {string} item_class - CSS class for each list item
+  @param {string} [group] - 'left' (Mağaza, Koleksiyonlar, ZED Dünyası), 'right' (Hakkımızda) or blank for all
+
+  @example
+  {% render 'zed-primary-nav', link_class: 'header__nav-link', item_class: 'header__nav-item' %}
+{% enddoc %}
+
+{%- liquid
+  assign about_url = section.settings.about_url
+  assign world_url = section.settings.world_url
+
+  if about_url == blank
+    if pages.hakkimizda.url != blank
+      assign about_url = pages.hakkimizda.url
+    elsif pages.about.url != blank
+      assign about_url = pages.about.url
+    else
+      assign about_url = routes.root_url
+    endif
+  endif
+
+  if world_url == blank
+    if pages['zed-dunyasi'].url != blank
+      assign world_url = pages['zed-dunyasi'].url
+    elsif pages['zed-world'].url != blank
+      assign world_url = pages['zed-world'].url
+    else
+      assign world_url = routes.root_url
+    endif
+  endif
+
+  assign home_active = false
+  assign shop_active = false
+  assign world_active = false
+  assign about_active = false
+
+  if request.page_type == 'index'
+    assign home_active = true
+  endif
+
+  if request.page_type == 'collection'
+    if collection.handle == 'all'
+      assign shop_active = true
+    endif
+  endif
+
+  if request.page_type == 'list-collections'
+  endif
+
+  if request.path == world_url and world_url != routes.root_url
+    assign world_active = true
+  endif
+
+  if request.path == about_url and about_url != routes.root_url
+    assign about_active = true
+  endif
+
+  assign account_active = false
+  if request.path contains '/account'
+    assign account_active = true
+  endif
+
+  assign cart_active = false
+  if request.page_type == 'cart'
+    assign cart_active = true
+  endif
+-%}
+
+{%- if group == blank or group == 'left' -%}
+<li class="{{ item_class }}">
+  <a
+    href="{{ routes.root_url }}"
+    class="{{ link_class }}{% if home_active %} is-active{% endif %}"
+    {% if home_active %}aria-current="page"{% endif %}
+  >
+    {{ 'navigation.home' | t }}
+  </a>
+</li>
+{%- endif -%}
+{%- if group == blank or group == 'left' -%}
+<li class="{{ item_class }}">
+  <a
+    href="{{ routes.all_products_collection_url }}"
+    class="{{ link_class }}{% if shop_active %} is-active{% endif %}"
+    {% if shop_active %}aria-current="page"{% endif %}
+  >
+    {{ 'navigation.shop' | t }}
+  </a>
+</li><li class="{{ item_class }}">
+  <a
+    href="{{ world_url }}"
+    class="{{ link_class }}{% if world_active %} is-active{% endif %}"
+    {% if world_active %}aria-current="page"{% endif %}
+  >
+    {{ 'navigation.world' | t }}
+  </a>
+</li>
+{%- endif -%}
+{%- if group == blank or group == 'right' -%}
+<li class="{{ item_class }}">
+  <a
+    href="{{ about_url }}"
+    class="{{ link_class }}{% if about_active %} is-active{% endif %}"
+    {% if about_active %}aria-current="page"{% endif %}
+  >
+    {{ 'navigation.about' | t }}
+  </a>
+</li>
+{%- endif -%}
+{%- if group == blank -%}
+<li class="{{ item_class }} {{ item_class }}--utility">
+  <a
+    href="{% if customer %}{{ pages['hesabim'].url | default: '/pages/hesabim' }}{% else %}/customer_authentication/login?return_to=%2Fpages%2Fhesabim{% endif %}"
+    class="{{ link_class }}{% if account_active %} is-active{% endif %}"
+    {% if account_active %}aria-current="page"{% endif %}
+  >
+    {{ 'navigation.account' | t }}
+  </a>
+</li><li class="{{ item_class }} {{ item_class }}--utility">
+  <a
+    href="{{ routes.cart_url }}"
+    class="{{ link_class }}{% if cart_active %} is-active{% endif %}"
+    {% if cart_active %}aria-current="page"{% endif %}
+  >
+    {{ 'navigation.cart' | t -}}
+    <span class="nav-cart-count" data-cart-count{% if cart.item_count == 0 %} hidden{% endif %}>({{ cart.item_count }})</span>
+  </a>
+</li>
+{%- endif -%}

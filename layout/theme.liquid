@@ -1,0 +1,47 @@
+<!doctype html>
+<html class="no-js" lang="{{ request.locale.iso_code }}" dir="ltr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#582F0E">
+    <script>document.documentElement.className = document.documentElement.className.replace('no-js', 'js');</script>
+
+    {%- comment -%} CSS Custom Properties — inlined for zero layout shift {%- endcomment -%}
+    {% render 'css-variables' %}
+
+    {%- comment -%} Critical CSS — render-blocking intentionally; it's small {%- endcomment -%}
+    {{ 'critical.css' | asset_url | stylesheet_tag: preload: true }}
+
+    {%- comment -%} SEO & Social meta tags {%- endcomment -%}
+    {% render 'meta-tags' %}
+
+    {%- comment -%} hreflang alternate links for bilingual support {%- endcomment -%}
+    {%- for language in localization.available_languages -%}
+      <link rel="alternate" hreflang="{{ language.iso_code }}" href="{{ canonical_url }}">
+    {%- endfor -%}
+
+    {%- comment -%} Shopify required scripts & analytics {%- endcomment -%}
+    {{ content_for_header }}
+  </head>
+
+  <body>
+    {%- comment -%} Skip-to-content accessibility link {%- endcomment -%}
+    <a class="skip-to-content" href="#MainContent">{{ 'header.skip_to_content' | t }}</a>
+
+    {%- comment -%} Global sticky header (transparent → solid on scroll) {%- endcomment -%}
+    {% sections 'header-group' %}
+
+    {%- comment -%}
+      Main content wrapper.
+      – On homepage (hero present): padding-top: 0  (hero sits behind fixed header)
+      – On all other pages: padding-top: var(--header-height) via CSS :has()
+    {%- endcomment -%}
+    <main id="MainContent" role="main" tabindex="-1">
+      {{ content_for_layout }}
+    </main>
+
+    {% sections 'footer-group' %}
+
+    {% render 'zed-motion' %}
+  </body>
+</html>

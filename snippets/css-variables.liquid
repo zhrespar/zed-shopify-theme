@@ -1,0 +1,97 @@
+{% doc %}
+  Renders all CSS custom properties for the ZED Sport Lifestyle theme.
+  Includes brand colour palette, typography tokens, spacing, and transitions.
+  This snippet is inlined in the <head> via theme.liquid for zero-render-block.
+{% enddoc %}
+
+{% style %}
+  {%- comment -%} Load all font variations with display: swap {%- endcomment -%}
+  {{ settings.type_body_font | font_face: font_display: 'swap' }}
+  {{ settings.type_body_font | font_modify: 'weight', '300' | font_face: font_display: 'swap' }}
+  {{ settings.type_body_font | font_modify: 'weight', '500' | font_face: font_display: 'swap' }}
+  {{ settings.type_body_font | font_modify: 'weight', 'bold' | font_face: font_display: 'swap' }}
+
+  :root {
+    /* ─── Typography ──────────────────────────────────────────── */
+    --font-body--family: {{ settings.type_body_font.family }}, {{ settings.type_body_font.fallback_families }};
+    --font-body--style: {{ settings.type_body_font.style }};
+    --font-body--weight: {{ settings.type_body_font.weight }};
+    /* Single brand font across the whole site */
+    --font-heading--family: var(--font-body--family);
+    --font-heading--style: var(--font-body--style);
+    --font-heading--weight: 500;
+
+    /* Legacy alias (keeps any existing CSS working) */
+    --font-primary--family: var(--font-body--family);
+    --font-primary--style: var(--font-body--style);
+    --font-primary--weight: var(--font-body--weight);
+
+    /* ─── Layout ──────────────────────────────────────────────── */
+    --page-width: {{ settings.max_page_width }};
+    --page-margin: {{ settings.min_page_margin }}px;
+    --header-height: 3.75rem;
+
+    /* ─── System Colour Tokens ───────────────────────────────── */
+    --color-background: {{ settings.background_color }};
+    --color-foreground: {{ settings.foreground_color }};
+    --style-border-radius-inputs: {{ settings.input_corner_radius }}px;
+
+    /* ─── ZED Primary Palette ────────────────────────────────── */
+    --color-dark-walnut:  #582F0E;
+    --color-chestnut:     #8A4F2A;
+    --color-caramel:      #B8865E;
+    --color-warm-beige:   #D9C3A6;
+    --color-ivory:        #FFF3E6;
+
+    /* ─── ZED Accent Palette ─────────────────────────────────── */
+    --color-rosewood:     #D78991;
+    --color-dusty-rose:   #E8A9AE;
+    --color-soft-pink:    #F6C9CD;
+    --color-blush-cream:  #FDE7DC;
+    --color-sage-cream:   #E6EDD2;
+
+    /* ─── ZED Natural Palette ────────────────────────────────── */
+    --color-mist-green:   #D9E3C6;
+    --color-pale-sage:    #C9D7B3;
+    --color-sage:         #A8B589;
+    --color-olive:        #7E8C63;
+    --color-deep-olive:   #3E4730;
+
+    /* ─── ZED Neutral Palette ────────────────────────────────── */
+    --color-charcoal:     #2E2A26;
+    --color-stone:        #8C857A;
+    --color-taupe:        #B7AB9B;
+    --color-soft-grey:    #E7E3DD;
+    --color-cloud:        #F5F5F3;
+    --color-white:        #FFFFFF;
+
+    /* ─── Semantic Tokens ────────────────────────────────────── */
+    --color-brand-primary:   var(--color-dark-walnut);
+    --color-brand-secondary: var(--color-caramel);
+    --color-brand-accent:    var(--color-rosewood);
+    --color-text-primary:    var(--color-charcoal);
+    --color-text-muted:      var(--color-stone);
+    --color-surface-light:   var(--color-ivory);
+    --color-surface-warm:    var(--color-blush-cream);
+    --color-surface-natural: var(--color-sage-cream);
+
+    /* ─── Spacing ─────────────────────────────────────────────── */
+    --space-xs:  0.5rem;
+    --space-sm:  1rem;
+    --space-md:  2rem;
+    --space-lg:  4rem;
+    --space-xl:  6rem;
+    --space-2xl: 10rem;
+
+    /* ─── Border Radius ──────────────────────────────────────── */
+    --radius-sm:   4px;
+    --radius-md:   8px;
+    --radius-lg:   16px;
+    --radius-pill: 999px;
+
+    /* ─── Transitions ────────────────────────────────────────── */
+    --transition-fast: 200ms ease;
+    --transition-base: 400ms ease;
+    --transition-slow: 700ms cubic-bezier(0.25, 0.1, 0.25, 1);
+  }
+{% endstyle %}

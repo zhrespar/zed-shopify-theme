@@ -1,0 +1,770 @@
+{%- comment -%}
+  sections/product.liquid
+  ZED — Ürün detay sayfası: galeri, varyant seçimi, stok bilgisi,
+  miktar, sepete ekleme (AJAX + form fallback), dinamik ödeme butonu.
+{%- endcomment -%}
+
+{%- liquid
+  assign current_variant = product.selected_or_first_available_variant
+  assign low_stock = section.settings.low_stock_threshold
+  assign form_id = 'product-form-' | append: section.id
+-%}
+
+<div class="zed-pdp full-width" data-product-section data-section-id="{{ section.id }}" data-low-stock="{{ low_stock }}">
+  <div class="zed-pdp__layout">
+
+    {%- comment -%} ── Galeri ───────────────────────────────────────── {%- endcomment -%}
+    <div class="zed-pdp__gallery" aria-label="{{ 'product.gallery' | t }}">
+      <ul class="zed-pdp__media-list" role="list" data-media-list>
+        {%- for media in product.media -%}
+          <li class="zed-pdp__media" data-media-id="{{ media.id }}">
+            {%- case media.media_type -%}
+              {%- when 'image' -%}
+                {%- liquid
+                  assign img_loading = 'lazy'
+                  assign img_priority = 'auto'
+                  if forloop.first
+                    assign img_loading = 'eager'
+                    assign img_priority = 'high'
+                  endif
+                -%}
+                {{
+                  media
+                  | image_url: width: 1600
+                  | image_tag:
+                    loading: img_loading,
+                    fetchpriority: img_priority,
+                    widths: '500, 750, 1000, 1300, 1600',
+                    sizes: '(max-width: 899px) 100vw, 55vw',
+                    alt: media.alt | default: product.title
+                }}
+              {%- when 'video' -%}
+                {{ media | video_tag: controls: true, muted: true, playsinline: true, image_size: '1200x' }}
+              {%- when 'external_video' -%}
+                {{ media | external_video_tag }}
+              {%- else -%}
+                {{ media | media_tag }}
+            {%- endcase -%}
+          </li>
+        {%- else -%}
+          <li class="zed-pdp__media">
+            {{ 'product-1' | placeholder_svg_tag: 'zed-pdp__placeholder' }}
+          </li>
+        {%- endfor -%}
+      </ul>
+      {%- if product.media.size > 1 -%}
+        <p class="zed-pdp__media-count" aria-hidden="true">
+          <span data-media-index>1</span> / {{ product.media.size }}
+        </p>
+      {%- endif -%}
+    </div>
+
+    {%- comment -%} ── Bilgi ve form ─────────────────────────────────── {%- endcomment -%}
+    <div class="zed-pdp__info">
+      <div class="zed-pdp__sticky">
+        <nav class="zed-breadcrumb" aria-label="{{ 'general.breadcrumb' | t }}">
+          <a href="{{ routes.root_url }}">{{ 'navigation.home' | t }}</a>
+          <span aria-hidden="true">/</span>
+          {%- if collection -%}
+            <a href="{{ collection.url }}">{{ collection.title | escape }}</a>
+          {%- else -%}
+            <a href="{{ routes.all_products_collection_url }}">{{ 'navigation.shop' | t }}</a>
+          {%- endif -%}
+        </nav>
+
+        <h1 class="zed-pdp__title">{{ product.title | escape }}</h1>
+
+        <div class="zed-pdp__price" data-price aria-live="polite">
+          <span class="zed-pdp__price-current" data-price-current>{{ current_variant.price | money }}</span>
+          <s class="zed-pdp__price-compare" data-price-compare{% unless current_variant.compare_at_price > current_variant.price %} hidden{% endunless %}>
+            {{- current_variant.compare_at_price | money -}}
+          </s>
+        </div>
+        {%- if cart.taxes_included -%}
+          <p class="zed-pdp__tax">{{ 'product.taxes_included' | t }}</p>
+        {%- endif -%}
+
+        {%- form 'product', product, id: form_id, class: 'zed-pdp__form' -%}
+          <input type="hidden" name="id" value="{{ current_variant.id }}" data-variant-id>
+
+          {%- unless product.has_only_default_variant -%}
+            {%- for option in product.options_with_values -%}
+              {%- assign option_index = forloop.index0 -%}
+              <fieldset class="zed-pdp__option">
+                <legend class="zed-pdp__option-label">
+                  {{ option.name | escape }}:
+                  <span data-option-selected="{{ option_index }}">{{ option.selected_value | escape }}</span>
+                </legend>
+                <div class="zed-pdp__swatches">
+                  {%- for value in option.values -%}
+                    <label class="zed-pdp__swatch">
+                      <input
+                        type="radio"
+                        name="option-{{ option_index }}-{{ section.id }}"
+                        value="{{ value | escape }}"
+                        data-option-index="{{ option_index }}"
+                        {% if option.selected_value == value %}checked{% endif %}
+                      >
+                      <span>{{ value | escape }}</span>
+                    </label>
+                  {%- endfor -%}
+                </div>
+              </fieldset>
+            {%- endfor -%}
+          {%- endunless -%}
+
+          {%- liquid
+            assign stock_state = 'in'
+            if current_variant.available == false
+              assign stock_state = 'out'
+            elsif current_variant.inventory_management == 'shopify' and current_variant.inventory_quantity <= 0
+              assign stock_state = 'backorder'
+            elsif current_variant.inventory_management == 'shopify' and current_variant.inventory_quantity <= low_stock
+              assign stock_state = 'low'
+            endif
+          -%}
+          <p class="zed-pdp__stock zed-pdp__stock--{{ stock_state }}" data-stock aria-live="polite">
+            {%- case stock_state -%}
+              {%- when 'out' -%}{{ 'product.sold_out' | t }}
+              {%- when 'backorder' -%}{{ 'product.backorder' | t }}
+              {%- when 'low' -%}{{ 'product.low_stock' | t: count: current_variant.inventory_quantity }}
+              {%- else -%}{{ 'product.in_stock' | t }}
+            {%- endcase -%}
+          </p>
+
+          <div class="zed-pdp__buy">
+            <div class="zed-qty">
+              <label for="Quantity-{{ section.id }}" class="visually-hidden">{{ 'product.quantity' | t }}</label>
+              <button type="button" class="zed-qty__btn" data-qty-step="-1" aria-label="{{ 'product.decrease' | t }}">&minus;</button>
+              <input
+                id="Quantity-{{ section.id }}"
+                class="zed-qty__input"
+                type="number"
+                name="quantity"
+                value="1"
+                min="1"
+                inputmode="numeric"
+              >
+              <button type="button" class="zed-qty__btn" data-qty-step="1" aria-label="{{ 'product.increase' | t }}">+</button>
+            </div>
+
+            <button
+              type="submit"
+              name="add"
+              class="zed-btn zed-btn--primary zed-pdp__add"
+              data-add-button
+              {% unless current_variant.available %}disabled{% endunless %}
+            >
+              <span data-add-label>
+                {%- if current_variant.available -%}
+                  {{ 'product.add_to_cart' | t }}
+                {%- else -%}
+                  {{ 'product.sold_out' | t }}
+                {%- endif -%}
+              </span>
+            </button>
+          </div>
+
+          {%- if section.settings.show_dynamic_checkout -%}
+            <div class="zed-pdp__dynamic">{{ form | payment_button }}</div>
+          {%- endif -%}
+
+          <p class="zed-pdp__message" data-form-message role="status" hidden></p>
+        {%- endform -%}
+
+        <p class="zed-pdp__delivery">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="17.5" r="1.5"/><circle cx="17" cy="17.5" r="1.5"/></svg>
+          <span>{{ 'product.delivery_note' | t }}</span>
+        </p>
+
+        {%- if product.description != blank -%}
+          <details class="zed-pdp__details" open>
+            <summary>{{ 'product.description' | t }}</summary>
+            <div class="zed-rte">{{ product.description }}</div>
+          </details>
+        {%- endif -%}
+        {%- if shop.shipping_policy != blank -%}
+          <details class="zed-pdp__details">
+            <summary>{{ 'footer.shipping' | t }}</summary>
+            <div class="zed-rte">
+              {{ shop.shipping_policy.body | strip_html | truncatewords: 60 }}
+              <a href="{{ shop.shipping_policy.url }}">{{ 'product.read_more' | t }}</a>
+            </div>
+          </details>
+        {%- endif -%}
+        {%- if shop.refund_policy != blank -%}
+          <details class="zed-pdp__details">
+            <summary>{{ 'footer.refund' | t }}</summary>
+            <div class="zed-rte">
+              {{ shop.refund_policy.body | strip_html | truncatewords: 60 }}
+              <a href="{{ shop.refund_policy.url }}">{{ 'product.read_more' | t }}</a>
+            </div>
+          </details>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+
+  <script type="application/json" data-product-json>
+    {
+      "url": {{ product.url | json }},
+      "variants": [
+        {%- for variant in product.variants -%}
+          {
+            "id": {{ variant.id }},
+            "options": {{ variant.options | json }},
+            "available": {{ variant.available | json }},
+            "price": {{ variant.price | money | json }},
+            "compare": {% if variant.compare_at_price > variant.price %}{{ variant.compare_at_price | money | json }}{% else %}null{% endif %},
+            "tracked": {% if variant.inventory_management == 'shopify' %}true{% else %}false{% endif %},
+            "qty": {{ variant.inventory_quantity | default: 0 }},
+            "media": {% if variant.featured_media %}{{ variant.featured_media.id }}{% else %}null{% endif %}
+          }{% unless forloop.last %},{% endunless %}
+        {%- endfor -%}
+      ],
+      "strings": {
+        "add": {{ 'product.add_to_cart' | t | json }},
+        "soldOut": {{ 'product.sold_out' | t | json }},
+        "unavailable": {{ 'product.unavailable' | t | json }},
+        "inStock": {{ 'product.in_stock' | t | json }},
+        "backorder": {{ 'product.backorder' | t | json }},
+        "lowStock": {{ 'product.low_stock' | t: count: '__COUNT__' | json }},
+        "added": {{ 'product.added' | t | json }},
+        "viewCart": {{ 'product.view_cart' | t | json }},
+        "error": {{ 'product.error' | t | json }}
+      },
+      "cartUrl": {{ routes.cart_url | json }},
+      "cartAddUrl": {{ routes.cart_add_url | json }}
+    }
+  </script>
+</div>
+
+<script type="application/ld+json">
+  {{ product | structured_data }}
+</script>
+
+{% stylesheet %}
+  .zed-pdp__delivery {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 1rem 0 0;
+    font-size: 0.875rem;
+    color: var(--color-chestnut);
+  }
+
+  .zed-pdp {
+    background: var(--color-ivory);
+    color: var(--color-charcoal);
+  }
+
+  .zed-pdp__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .zed-pdp__gallery {
+    position: relative;
+  }
+
+  .zed-pdp__media-list {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .zed-pdp__media {
+    background: var(--color-soft-grey);
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+  }
+
+  .zed-pdp__media:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .zed-pdp__media img,
+  .zed-pdp__media video,
+  .zed-pdp__media iframe,
+  .zed-pdp__placeholder {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    fill: var(--color-taupe);
+  }
+
+  .zed-pdp__media-count {
+    display: none;
+  }
+
+  .zed-pdp__info {
+    padding: clamp(2rem, 4vw, 4rem) clamp(1.25rem, 4vw, 4.5rem);
+    height: 100%;
+  }
+
+  .zed-pdp__sticky {
+    position: sticky;
+    top: calc(var(--header-height) + 2rem);
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    max-width: 30rem;
+  }
+
+  .zed-pdp__title {
+    font-size: clamp(1.625rem, 2.6vw, 2.25rem);
+    color: var(--color-dark-walnut);
+  }
+
+  .zed-pdp__price {
+    display: flex;
+    gap: 0.75rem;
+    align-items: baseline;
+    font-size: 1.0625rem;
+  }
+
+  .zed-pdp__price-compare {
+    color: var(--color-stone);
+    font-size: 0.9375rem;
+  }
+
+  .zed-pdp__tax {
+    margin-top: -0.75rem;
+    font-size: 0.75rem;
+    color: var(--color-stone);
+  }
+
+  .zed-pdp__form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding-top: 1.25rem;
+  }
+
+  .zed-pdp__option {
+    border: 0;
+    padding: 0;
+    min-width: 0;
+  }
+
+  .zed-pdp__option-label {
+    padding: 0;
+    margin-bottom: 0.625rem;
+    font-size: 0.6875rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-stone);
+  }
+
+  .zed-pdp__option-label span {
+    color: var(--color-charcoal);
+  }
+
+  .zed-pdp__swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .zed-pdp__swatch input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+  }
+
+  .zed-pdp__swatch span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 3rem;
+    min-height: 2.75rem;
+    padding: 0 1rem;
+    border: 1px solid rgba(88, 47, 14, 0.2);
+    font-size: 0.8125rem;
+    cursor: pointer;
+    transition: border-color var(--transition-fast), background var(--transition-fast), color var(--transition-fast);
+  }
+
+  .zed-pdp__swatch:hover span {
+    border-color: var(--color-dark-walnut);
+  }
+
+  .zed-pdp__swatch input:checked + span {
+    background: var(--color-dark-walnut);
+    border-color: var(--color-dark-walnut);
+    color: var(--color-ivory);
+  }
+
+  .zed-pdp__swatch input:focus-visible + span {
+    outline: 2px solid var(--color-caramel);
+    outline-offset: 2px;
+  }
+
+  .zed-pdp__swatch.is-unavailable span {
+    color: var(--color-taupe);
+    text-decoration: line-through;
+  }
+
+  .zed-pdp__stock {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.8125rem;
+  }
+
+  .zed-pdp__stock::before {
+    content: '';
+    width: 0.4375rem;
+    height: 0.4375rem;
+    border-radius: 50%;
+    background: var(--color-olive);
+  }
+
+  .zed-pdp__stock--low::before,
+  .zed-pdp__stock--backorder::before {
+    background: var(--color-caramel);
+  }
+
+  .zed-pdp__stock--out::before {
+    background: var(--color-rosewood);
+  }
+
+  .zed-pdp__buy {
+    display: flex;
+    gap: 0.75rem;
+  }
+
+  .zed-pdp__add {
+    flex: 1;
+    min-height: 3.25rem;
+  }
+
+  .zed-pdp__add[disabled] {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .zed-pdp__add.is-loading {
+    opacity: 0.7;
+    pointer-events: none;
+  }
+
+  .zed-pdp__dynamic .shopify-payment-button__button--unbranded {
+    min-height: 3.25rem;
+    border-radius: 0;
+    background: transparent;
+    color: var(--color-dark-walnut);
+    border: 1px solid var(--color-dark-walnut);
+    font-family: var(--font-body--family);
+    font-size: 0.8125rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .zed-pdp__dynamic .shopify-payment-button__button--unbranded:hover:not([disabled]) {
+    background: var(--color-dark-walnut);
+    color: var(--color-ivory);
+  }
+
+  .zed-pdp__message {
+    font-size: 0.8125rem;
+  }
+
+  .zed-pdp__message a {
+    margin-left: 0.5rem;
+  }
+
+  .zed-pdp__message.is-error {
+    color: #a23a45;
+  }
+
+  .zed-pdp__details {
+    padding-top: 1rem;
+  }
+
+  .zed-pdp__details summary {
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.6875rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .zed-pdp__details summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .zed-pdp__details summary::after {
+    content: '+';
+  }
+
+  .zed-pdp__details[open] summary::after {
+    content: '−';
+  }
+
+  @media (max-width: 899px) {
+    .zed-pdp__layout {
+      grid-template-columns: 1fr;
+    }
+
+    .zed-pdp__media-list {
+      display: flex;
+      gap: 0;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+    }
+
+    .zed-pdp__media-list::-webkit-scrollbar {
+      display: none;
+    }
+
+    .zed-pdp__media {
+      flex: 0 0 100%;
+      scroll-snap-align: start;
+    }
+
+    .zed-pdp__media-count {
+      display: block;
+      position: absolute;
+      right: 1rem;
+      bottom: 1rem;
+      padding: 0.25rem 0.625rem;
+      font-size: 0.6875rem;
+      letter-spacing: 0.1em;
+      background: rgba(255, 243, 230, 0.85);
+    }
+
+    .zed-pdp__info {
+      padding: 1.5rem 1.25rem 3rem;
+    }
+
+    .zed-pdp__sticky {
+      position: static;
+      max-width: none;
+    }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  (function () {
+    'use strict';
+
+    function updateCartCount(count) {
+      document.querySelectorAll('[data-cart-count]').forEach(function (el) {
+        el.textContent = '(' + count + ')';
+        el.hidden = count === 0;
+      });
+      document.querySelectorAll('[data-cart-count-badge]').forEach(function (el) {
+        el.textContent = count;
+        el.hidden = count === 0;
+      });
+    }
+
+    function init(root) {
+      var dataEl = root.querySelector('[data-product-json]');
+      var form = root.querySelector('form.zed-pdp__form');
+      if (!dataEl || !form) return;
+
+      var data = JSON.parse(dataEl.textContent);
+      var idInput = form.querySelector('[data-variant-id]');
+      var addBtn = form.querySelector('[data-add-button]');
+      var addLabel = form.querySelector('[data-add-label]');
+      var stockEl = form.querySelector('[data-stock]');
+      var priceEl = root.querySelector('[data-price-current]');
+      var compareEl = root.querySelector('[data-price-compare]');
+      var msgEl = form.querySelector('[data-form-message]');
+      var qtyInput = form.querySelector('input[name="quantity"]');
+      var mediaList = root.querySelector('[data-media-list]');
+      var mediaIndex = root.querySelector('[data-media-index]');
+      var lowStock = parseInt(root.getAttribute('data-low-stock'), 10) || 0;
+      var radios = Array.prototype.slice.call(form.querySelectorAll('input[data-option-index]'));
+
+      function selectedOptions() {
+        var values = [];
+        radios.forEach(function (r) {
+          if (r.checked) values[parseInt(r.getAttribute('data-option-index'), 10)] = r.value;
+        });
+        return values;
+      }
+
+      function findVariant(values) {
+        return data.variants.find(function (v) {
+          return v.options.every(function (opt, i) { return opt === values[i]; });
+        });
+      }
+
+      function setStock(variant) {
+        var state = 'in';
+        var text = data.strings.inStock;
+        if (!variant) {
+          state = 'out';
+          text = data.strings.unavailable;
+        } else if (!variant.available) {
+          state = 'out';
+          text = data.strings.soldOut;
+        } else if (variant.tracked && variant.qty <= 0) {
+          state = 'backorder';
+          text = data.strings.backorder;
+        } else if (variant.tracked && variant.qty <= lowStock) {
+          state = 'low';
+          text = data.strings.lowStock.replace('__COUNT__', variant.qty);
+        }
+        stockEl.className = 'zed-pdp__stock zed-pdp__stock--' + state;
+        stockEl.textContent = text;
+      }
+
+      function markAvailability(values) {
+        radios.forEach(function (r) {
+          var idx = parseInt(r.getAttribute('data-option-index'), 10);
+          var test = values.slice();
+          test[idx] = r.value;
+          var match = data.variants.some(function (v) {
+            return v.available && v.options.every(function (opt, i) { return opt === test[i]; });
+          });
+          r.parentElement.classList.toggle('is-unavailable', !match);
+        });
+      }
+
+      function onChange() {
+        var values = selectedOptions();
+        values.forEach(function (val, i) {
+          var label = form.querySelector('[data-option-selected="' + i + '"]');
+          if (label) label.textContent = val;
+        });
+        var variant = findVariant(values);
+        markAvailability(values);
+        setStock(variant);
+
+        if (!variant) {
+          addBtn.disabled = true;
+          addLabel.textContent = data.strings.unavailable;
+          return;
+        }
+
+        idInput.value = variant.id;
+        priceEl.textContent = variant.price;
+        if (variant.compare) {
+          compareEl.textContent = variant.compare;
+          compareEl.hidden = false;
+        } else {
+          compareEl.hidden = true;
+        }
+        addBtn.disabled = !variant.available;
+        addLabel.textContent = variant.available ? data.strings.add : data.strings.soldOut;
+
+        if (variant.media && mediaList) {
+          var target = mediaList.querySelector('[data-media-id="' + variant.media + '"]');
+          if (target) {
+            if (window.matchMedia('(max-width: 899px)').matches) {
+              mediaList.scrollTo({ left: target.offsetLeft, behavior: 'smooth' });
+            } else if (target !== mediaList.firstElementChild) {
+              mediaList.insertBefore(target, mediaList.firstElementChild);
+            }
+          }
+        }
+
+        var url = new URL(window.location.href);
+        url.searchParams.set('variant', variant.id);
+        window.history.replaceState({}, '', url.toString());
+      }
+
+      radios.forEach(function (r) { r.addEventListener('change', onChange); });
+      if (radios.length) markAvailability(selectedOptions());
+
+      form.querySelectorAll('[data-qty-step]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var next = (parseInt(qtyInput.value, 10) || 1) + parseInt(btn.getAttribute('data-qty-step'), 10);
+          qtyInput.value = Math.max(1, next);
+        });
+      });
+
+      if (mediaList && mediaIndex) {
+        mediaList.addEventListener('scroll', function () {
+          var i = Math.round(mediaList.scrollLeft / mediaList.clientWidth) + 1;
+          mediaIndex.textContent = i;
+        }, { passive: true });
+      }
+
+      form.addEventListener('submit', function (e) {
+        if (!window.fetch) return;
+        e.preventDefault();
+        addBtn.classList.add('is-loading');
+        msgEl.hidden = true;
+        msgEl.classList.remove('is-error');
+
+        fetch(data.cartAddUrl + '.js', {
+          method: 'POST',
+          headers: { 'Accept': 'application/json' },
+          body: new FormData(form)
+        })
+          .then(function (res) {
+            return res.json().then(function (json) {
+              if (!res.ok) throw json;
+              return json;
+            });
+          })
+          .then(function () {
+            return fetch(data.cartUrl + '.js', { headers: { 'Accept': 'application/json' } });
+          })
+          .then(function (res) { return res.json(); })
+          .then(function (cart) {
+            updateCartCount(cart.item_count);
+            msgEl.innerHTML = '';
+            msgEl.appendChild(document.createTextNode(data.strings.added));
+            var link = document.createElement('a');
+            link.href = data.cartUrl;
+            link.textContent = data.strings.viewCart;
+            msgEl.appendChild(link);
+            msgEl.hidden = false;
+          })
+          .catch(function (err) {
+            msgEl.textContent = (err && (err.description || err.message)) || data.strings.error;
+            msgEl.classList.add('is-error');
+            msgEl.hidden = false;
+          })
+          .finally(function () {
+            addBtn.classList.remove('is-loading');
+          });
+      });
+    }
+
+    document.querySelectorAll('[data-product-section]').forEach(init);
+    document.addEventListener('shopify:section:load', function (e) {
+      var root = e.target.querySelector('[data-product-section]');
+      if (root) init(root);
+    });
+  })();
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "t:general.product",
+  "settings": [
+    {
+      "type": "range",
+      "id": "low_stock_threshold",
+      "label": "t:labels.low_stock_threshold",
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "default": 5
+    },
+    {
+      "type": "checkbox",
+      "id": "show_dynamic_checkout",
+      "label": "t:labels.show_dynamic_checkout",
+      "default": true
+    }
+  ],
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  }
+}
+{% endschema %}

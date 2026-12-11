@@ -1,0 +1,21 @@
+{
+  "sections": {
+    "story": {
+      "type": "zed-kit-story",
+      "settings": {}
+    },
+    "main": {
+      "type": "product",
+      "settings": {}
+    },
+    "trust": {
+      "type": "zed-trust",
+      "settings": {}
+    }
+  },
+  "order": [
+    "story",
+    "main",
+    "trust"
+  ]
+}

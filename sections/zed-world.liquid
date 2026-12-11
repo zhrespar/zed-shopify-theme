@@ -1,0 +1,12 @@
+{%- comment -%}
+  sections/zed-world.liquid — ZED Dünyası sayfası. İçerik: snippets/zed-world-body.liquid
+{%- endcomment -%}
+{% render 'zed-world-body', uid: section.id %}
+
+{% schema %}
+{
+  "name": "t:general.zed_world",
+  "settings": [],
+  "presets": [{ "name": "t:general.zed_world" }]
+}
+{% endschema %}

@@ -1,0 +1,617 @@
+{% doc %}
+  ZED Dünyası sayfasının tüm içeriği (stil ve JS dahil). Hem `zed-world`
+  bölümü hem de `zed-dunyasi` sayfası varsayılan şablonla açıldığında
+  `page` bölümü tarafından çizilir.
+
+  @param {string} uid - Bölüm kimliği (SVG/aria id'leri için)
+
+  @example
+  {% render 'zed-world-body', uid: section.id %}
+{% enddoc %}
+
+
+{%- liquid
+  assign parts = 'bands,weights,ball,sliders' | split: ','
+  assign float_set = 'bands-pink,ball-green,weights-brown,sliders-cream,bands-green,ball-pink,weights-cream,sliders-brown,ball-cream,bands-brown,weights-green,sliders-pink' | split: ','
+  assign chapter_colors = 'brown,green,cream,pink' | split: ','
+-%}
+
+<div class="zed-wp full-width" data-zed-world>
+
+  {%- comment -%} ══ 1. HERO: havada süzülen ekipmanlar ══════════════════ {%- endcomment -%}
+  <section class="zed-wp-hero" data-header-tone="light" aria-labelledby="WorldTitle-{{ uid }}">
+    <svg class="zed-wp-hero__ring" viewBox="0 0 600 600" aria-hidden="true">
+      <defs><path id="WorldRing-{{ uid }}" d="M300,300 m-250,0 a250,250 0 1,1 500,0 a250,250 0 1,1 -500,0"/></defs>
+      <text textLength="1560" lengthAdjust="spacing"><textPath href="#WorldRing-{{ uid }}" textLength="1560" lengthAdjust="spacing">{{ 'world_page.ring' | t }}</textPath></text>
+    </svg>
+
+    <div class="zed-wp-hero__copy">
+      <p class="zed-wp-eyebrow">{{ 'world_page.eyebrow' | t }}</p>
+      <h1 class="zed-wp-hero__title" id="WorldTitle-{{ uid }}">{{ 'world_page.title' | t }}</h1>
+      <p class="zed-wp-hero__lead">{{ 'world_page.lead' | t }}</p>
+    </div>
+
+    <div class="zed-wp-float" aria-hidden="true">
+      <div class="zed-wp-float__track" data-wp-float>
+        {%- for r in (1..2) -%}
+          {%- for f in float_set -%}
+            <span class="zed-wp-float__item zed-wp-float__item--{{ forloop.index | modulo: 4 }}">
+              <img src="{{ 'zed-world-' | append: f | append: '.webp' | asset_url }}" alt="" loading="{% if r == 1 and forloop.index < 5 %}eager{% else %}lazy{% endif %}" decoding="async" width="400" height="400">
+            </span>
+          {%- endfor -%}
+        {%- endfor -%}
+      </div>
+    </div>
+
+    <p class="zed-wp-hero__scroll" aria-hidden="true">{{ 'world_page.scroll' | t }}</p>
+  </section>
+
+  {%- comment -%} ══ 2. MANİFESTO: ZED ne sunar ═════════════════════════ {%- endcomment -%}
+  <section class="zed-wp-manifest" data-header-tone="dark">
+    <div class="zed-wp-manifest__bg" aria-hidden="true">
+      <img
+        src="{{ 'zed-world-manifest.webp' | asset_url }}"
+        srcset="{{ 'zed-world-manifest-sm.webp' | asset_url }} 900w, {{ 'zed-world-manifest.webp' | asset_url }} 1672w"
+        sizes="100vw" alt="" loading="lazy" decoding="async" width="1672" height="941">
+    </div>
+    <div class="zed-wp-wrap">
+      <p class="zed-wp-eyebrow zed-wp-eyebrow--light" data-reveal>{{ 'world_page.why_eyebrow' | t }}</p>
+      <h2 class="zed-wp-manifest__title" data-reveal>{{ 'world_page.why_title' | t }}</h2>
+      <p class="zed-wp-manifest__text" data-reveal>{{ 'world_page.why_text' | t }}</p>
+      <ol class="zed-wp-pillars" role="list">
+        {%- for i in (1..3) -%}
+          {%- assign pt = 'world_page.pillar_' | append: i | append: '_title' -%}
+          {%- assign pd = 'world_page.pillar_' | append: i | append: '_text' -%}
+          <li class="zed-wp-pillar" data-reveal style="--reveal-delay: {{ i | times: 100 }}ms">
+            <span class="zed-wp-pillar__num">0{{ i }}</span>
+            <h3 class="zed-wp-pillar__title">{{ pt | t }}</h3>
+            <p class="zed-wp-pillar__text">{{ pd | t }}</p>
+          </li>
+        {%- endfor -%}
+      </ol>
+    </div>
+  </section>
+
+  {%- comment -%} ══ 3. EKİPMANLAR ══════════════════════════════════════ {%- endcomment -%}
+  <section class="zed-wp-gear" id="ekipmanlar" data-header-tone="light" aria-labelledby="WorldGear-{{ uid }}">
+    <header class="zed-wp-wrap zed-wp-gear__head" data-reveal>
+      <p class="zed-wp-eyebrow">{{ 'world_page.gear_eyebrow' | t }}</p>
+      <h2 class="zed-wp-gear__title" id="WorldGear-{{ uid }}">{{ 'world_page.gear_title' | t }}</h2>
+    </header>
+
+    {%- for p in parts -%}
+      {%- assign c = chapter_colors[forloop.index0] -%}
+      {%- assign k = 'world_page.' | append: p -%}
+      {%- assign k_name = k | append: '_name' -%}
+      {%- assign k_spec = k | append: '_spec' -%}
+      {%- assign k_what = k | append: '_what' -%}
+      {%- assign k_why = k | append: '_why' -%}
+      {%- assign k_tip = k | append: '_tip' -%}
+      {%- assign k_muscles = k | append: '_muscles' -%}
+      {%- assign k_moves = k | append: '_moves' -%}
+      <article class="zed-wp-item zed-wp-item--{{ c }}" id="{{ p }}">
+        <div class="zed-wp-item__media" data-reveal>
+          <span class="zed-wp-item__num" aria-hidden="true">0{{ forloop.index }}</span>
+          <img src="{{ 'zed-world-' | append: p | append: '-' | append: c | append: '.webp' | asset_url }}" alt="{{ k_name | t }}" loading="lazy" decoding="async" width="800" height="800" data-wp-tilt>
+        </div>
+        <div class="zed-wp-item__body">
+          <p class="zed-wp-item__spec" data-reveal>{{ k_spec | t }}</p>
+          <h3 class="zed-wp-item__name" data-reveal>{{ k_name | t }}</h3>
+          <p class="zed-wp-item__what" data-reveal>{{ k_what | t }}</p>
+
+          <dl class="zed-wp-facts" data-reveal>
+            <div class="zed-wp-fact">
+              <dt>{{ 'world_page.label_muscles' | t }}</dt>
+              <dd>
+                <ul class="zed-wp-chips" role="list">
+                  {%- assign ms = k_muscles | t | split: '|' -%}
+                  {%- for m in ms -%}<li>{{ m | strip }}</li>{%- endfor -%}
+                </ul>
+              </dd>
+            </div>
+            <div class="zed-wp-fact">
+              <dt>{{ 'world_page.label_why' | t }}</dt>
+              <dd>{{ k_why | t }}</dd>
+            </div>
+            <div class="zed-wp-fact">
+              <dt>{{ 'world_page.label_moves' | t }}</dt>
+              <dd>
+                <ol class="zed-wp-moves" role="list">
+                  {%- assign mv = k_moves | t | split: '|' -%}
+                  {%- for m in mv -%}<li>{{ m | strip }}</li>{%- endfor -%}
+                </ol>
+              </dd>
+            </div>
+            <div class="zed-wp-fact zed-wp-fact--tip">
+              <dt>{{ 'world_page.label_tip' | t }}</dt>
+              <dd>{{ k_tip | t }}</dd>
+            </div>
+          </dl>
+        </div>
+      </article>
+    {%- endfor -%}
+  </section>
+
+  {%- comment -%} ══ 4. BÖLGE HARİTASI ══════════════════════════════════ {%- endcomment -%}
+  {%- liquid
+    assign regions = 'core,glutes,legs,inner,arms,posture' | split: ','
+    comment
+      Her ekipman için bölge yoğunluğu: 2 = ana hedef, 1 = destekler, 0 = yok
+    endcomment
+    assign map_bands = '1,2,2,1,1,1' | split: ','
+    assign map_weights = '1,2,1,0,2,1' | split: ','
+    assign map_ball = '2,1,1,2,0,2' | split: ','
+    assign map_sliders = '2,2,2,1,1,0' | split: ','
+  -%}
+  <section class="zed-wp-map" data-header-tone="light" aria-labelledby="WorldMap-{{ uid }}">
+    <div class="zed-wp-wrap">
+      <header class="zed-wp-map__head" data-reveal>
+        <p class="zed-wp-eyebrow">{{ 'world_page.map_eyebrow' | t }}</p>
+        <h2 class="zed-wp-map__title" id="WorldMap-{{ uid }}">{{ 'world_page.map_title' | t }}</h2>
+      </header>
+      <div class="zed-wp-map__scroll" data-reveal>
+        <table class="zed-wp-table">
+          <thead>
+            <tr>
+              <th scope="col"><span class="visually-hidden">{{ 'world_page.map_gear' | t }}</span></th>
+              {%- for r in regions -%}
+                {%- assign rk = 'world_page.region_' | append: r -%}<th scope="col">{{ rk | t }}</th>
+              {%- endfor -%}
+            </tr>
+          </thead>
+          <tbody>
+            {%- for p in parts -%}
+              {%- case p -%}
+                {%- when 'bands' -%}{%- assign row = map_bands -%}
+                {%- when 'weights' -%}{%- assign row = map_weights -%}
+                {%- when 'ball' -%}{%- assign row = map_ball -%}
+                {%- else -%}{%- assign row = map_sliders -%}
+              {%- endcase -%}
+              <tr>
+                {%- assign nk = 'world_page.' | append: p | append: '_name' -%}<th scope="row"><a href="#{{ p }}">{{ nk | t }}</a></th>
+                {%- for v in row -%}
+                  <td>
+                    <span class="zed-wp-dot zed-wp-dot--{{ v }}" aria-hidden="true"></span>
+                    {%- assign lk = 'world_page.level_' | append: v -%}<span class="visually-hidden">{{ lk | t }}</span>
+                  </td>
+                {%- endfor -%}
+              </tr>
+            {%- endfor -%}
+          </tbody>
+        </table>
+      </div>
+      <p class="zed-wp-map__legend">
+        <span><span class="zed-wp-dot zed-wp-dot--2" aria-hidden="true"></span>{{ 'world_page.level_2' | t }}</span>
+        <span><span class="zed-wp-dot zed-wp-dot--1" aria-hidden="true"></span>{{ 'world_page.level_1' | t }}</span>
+      </p>
+    </div>
+  </section>
+
+  {%- comment -%} ══ 5. 3 AYLIK AKIŞ ═══════════════════════════════════ {%- endcomment -%}
+  <section class="zed-wp-flow" data-header-tone="light">
+    <div class="zed-wp-wrap">
+      <p class="zed-wp-eyebrow" data-reveal>{{ 'world_page.flow_eyebrow' | t }}</p>
+      <h2 class="zed-wp-flow__title" data-reveal>{{ 'world_page.flow_title' | t }}</h2>
+      <ol class="zed-wp-steps" role="list">
+        {%- for i in (1..3) -%}
+          <li class="zed-wp-step" data-reveal style="--reveal-delay: {{ i | times: 120 }}ms">
+            <p class="zed-wp-step__month">{{ 'kit_story.month_label' | t: number: i }}</p>
+            {%- assign ft = 'world_page.flow_' | append: i | append: '_title' -%}{%- assign fx = 'world_page.flow_' | append: i | append: '_text' -%}<h3 class="zed-wp-step__title">{{ ft | t }}</h3>
+            <p class="zed-wp-step__text">{{ fx | t }}</p>
+          </li>
+        {%- endfor -%}
+      </ol>
+    </div>
+  </section>
+
+  {%- comment -%} ══ 6. KAPANIŞ ═══════════════════════════════════════ {%- endcomment -%}
+  <section class="zed-wp-end" data-header-tone="light">
+    <div class="zed-wp-wrap">
+      <h2 class="zed-wp-end__title" data-reveal>{{ 'world_page.end_title' | t }}</h2>
+      <a href="{{ routes.all_products_collection_url }}" class="zed-btn zed-wp-end__btn" data-reveal>{{ 'world_page.end_cta' | t }}</a>
+      <p class="zed-wp-end__note">{{ 'world_page.note' | t }}</p>
+    </div>
+  </section>
+</div>
+
+{% stylesheet %}
+  #ekipmanlar { scroll-margin-top: var(--header-height, 3.75rem); }
+  .zed-wp {
+    --wp-ink: var(--color-dark-walnut);
+    color: var(--wp-ink);
+    background: var(--color-ivory);
+    overflow: hidden;
+  }
+  .zed-wp-wrap { max-width: 76rem; margin: 0 auto; padding: 0 clamp(1.25rem, 5vw, 4rem); }
+  .zed-wp-eyebrow {
+    margin: 0 0 1rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-rosewood);
+  }
+  .zed-wp-eyebrow--light { color: var(--color-soft-pink); }
+
+  /* ─── 1. Hero ───────────────────────────────────────────────── */
+  .zed-wp-hero {
+    position: relative;
+    min-height: 100svh;
+    padding: calc(var(--header-height, 3.75rem) + clamp(2rem, 6vh, 4.5rem)) 0 5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: radial-gradient(120% 80% at 50% 0%, var(--color-blush-cream), var(--color-ivory) 60%);
+  }
+  .zed-wp-hero__ring {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: min(150vw, 70rem);
+    translate: -50% -30%;
+    pointer-events: none;
+    animation: zed-wp-spin 60s linear infinite;
+  }
+  .zed-wp-hero__ring text {
+    font-size: 26px;
+    font-weight: 500;
+    fill: var(--color-caramel);
+    opacity: 0.28;
+    text-transform: uppercase;
+  }
+  @keyframes zed-wp-spin { to { rotate: 360deg; } }
+
+  .zed-wp-hero__copy {
+    position: relative;
+    z-index: 2;
+    max-width: 46rem;
+    padding: 0 1.25rem;
+    text-align: center;
+  }
+  .zed-wp-hero__title {
+    margin: 0 0 1.25rem;
+    font-size: clamp(2.2rem, 5vw, 4.5rem);
+    font-weight: 500;
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+    color: var(--wp-ink);
+  }
+  .zed-wp-hero__lead {
+    margin: 0 auto;
+    max-width: 34rem;
+    font-size: clamp(1rem, 1.3vw, 1.125rem);
+    line-height: 1.7;
+    color: var(--color-chestnut);
+  }
+
+  /* Havada akan ekipman bandı */
+  .zed-wp-float {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    margin-top: clamp(1.5rem, 5vh, 3.5rem);
+    rotate: -6deg;
+  }
+  .zed-wp-float__track {
+    display: flex;
+    align-items: center;
+    width: max-content;
+    gap: clamp(1.5rem, 3vw, 3rem);
+    will-change: transform;
+  }
+  .zed-wp-float__item {
+    flex-shrink: 0;
+    width: clamp(9rem, 17vw, 15rem);
+    animation: zed-wp-bob 6s ease-in-out infinite;
+  }
+  .zed-wp-float__item img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .zed-wp-float__item--1 { animation-delay: -1.5s; rotate: -10deg; }
+  .zed-wp-float__item--2 { animation-delay: -3s;   rotate: 8deg; width: clamp(7rem, 13vw, 11rem); }
+  .zed-wp-float__item--3 { animation-delay: -4.5s; rotate: -4deg; }
+  .zed-wp-float__item--0 { rotate: 12deg; width: clamp(8rem, 14vw, 12rem); }
+  @keyframes zed-wp-bob { 50% { translate: 0 -18px; } }
+
+  .zed-wp-hero__scroll {
+    position: absolute;
+    bottom: 2rem;
+    left: 50%;
+    translate: -50% 0;
+    margin: 0;
+    font-size: 0.6875rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-stone);
+  }
+
+  /* ─── 2. Manifesto ──────────────────────────────────────────── */
+  .zed-wp-manifest {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    padding: clamp(5rem, 12vw, 10rem) 0;
+    background: var(--color-dark-walnut);
+    color: var(--color-ivory);
+    border-radius: clamp(2rem, 6vw, 5rem) clamp(2rem, 6vw, 5rem) 0 0;
+  }
+  .zed-wp-manifest__bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+  .zed-wp-manifest__bg img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 50%;
+    filter: contrast(0.95) saturate(0.85);
+  }
+  .zed-wp-manifest__bg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(90deg, rgba(46, 28, 14, 0.72) 0%, rgba(58, 32, 14, 0.45) 50%, rgba(58, 32, 14, 0.2) 100%);
+  }
+
+  .zed-wp-manifest__title {
+    max-width: 52rem;
+    margin: 0 0 1.75rem;
+    font-size: clamp(2rem, 4.6vw, 4rem);
+    font-weight: 500;
+    line-height: 1.1;
+    color: var(--color-ivory);
+  }
+  .zed-wp-manifest__text {
+    max-width: 40rem;
+    margin: 0 0 clamp(3rem, 6vw, 5rem);
+    line-height: 1.8;
+    color: rgba(255, 243, 230, 0.75);
+  }
+  .zed-wp-pillars {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(1.5rem, 3vw, 3rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .zed-wp-pillar { padding-top: 1.5rem; border-top: 1px solid rgba(255, 243, 230, 0.18); }
+  .zed-wp-pillar__num { font-size: 0.75rem; letter-spacing: 0.12em; color: var(--color-caramel); }
+  .zed-wp-pillar__title { margin: 0.75rem 0 0.75rem; font-size: 1.375rem; font-weight: 500; color: var(--color-ivory); }
+  .zed-wp-pillar__text { margin: 0; line-height: 1.7; color: rgba(255, 243, 230, 0.7); }
+
+  /* ─── 3. Ekipmanlar ─────────────────────────────────────────── */
+  .zed-wp-gear { padding: clamp(5rem, 10vw, 8rem) 0 2rem; }
+  .zed-wp-gear__head { margin-bottom: clamp(2rem, 5vw, 4rem); }
+  .zed-wp-gear__title {
+    max-width: 44rem;
+    margin: 0;
+    font-size: clamp(2rem, 4.4vw, 3.75rem);
+    font-weight: 500;
+    line-height: 1.1;
+  }
+
+  .zed-wp-item {
+    --tone: var(--color-blush-cream);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: clamp(2rem, 5vw, 5rem);
+    max-width: 76rem;
+    margin: 0 auto clamp(3rem, 7vw, 6rem);
+    padding: 0 clamp(1.25rem, 5vw, 4rem);
+  }
+  .zed-wp-item--brown { --tone: var(--color-warm-beige); }
+  .zed-wp-item--green { --tone: var(--color-mist-green); }
+  .zed-wp-item--pink  { --tone: var(--color-soft-pink); }
+  .zed-wp-item--cream { --tone: var(--color-blush-cream); }
+  .zed-wp-item:nth-of-type(even) .zed-wp-item__media { order: 2; }
+
+  .zed-wp-item__media {
+    position: relative;
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    border-radius: var(--radius-media, 18px);
+    background: radial-gradient(70% 70% at 50% 45%, rgba(255, 255, 255, 0.55), transparent 70%), var(--tone);
+    perspective: 900px;
+  }
+  .zed-wp-item__media img {
+    width: 74%;
+    height: 74%;
+    object-fit: contain;
+    position: relative;
+    z-index: 1;
+    transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+    animation: zed-wp-bob 7s ease-in-out infinite;
+  }
+  .zed-wp-item__media::after {
+    content: '';
+    position: absolute;
+    left: 22%;
+    right: 22%;
+    bottom: 11%;
+    height: 7%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(88, 47, 14, 0.22), transparent);
+    pointer-events: none;
+  }
+  .zed-wp-float__item { position: relative; }
+  .zed-wp-float__item::after {
+    content: '';
+    position: absolute;
+    left: 15%;
+    right: 15%;
+    bottom: -14%;
+    height: 10%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(88, 47, 14, 0.16), transparent);
+  }
+  .zed-wp-item__num {
+    position: absolute;
+    top: 1.25rem;
+    left: 1.5rem;
+    font-size: clamp(3rem, 7vw, 6rem);
+    font-weight: 500;
+    line-height: 1;
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  .zed-wp-item__spec {
+    margin: 0 0 0.75rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-stone);
+  }
+  .zed-wp-item__name {
+    margin: 0 0 1rem;
+    font-size: clamp(1.75rem, 3.4vw, 2.75rem);
+    font-weight: 500;
+    line-height: 1.1;
+  }
+  .zed-wp-item__what { margin: 0 0 2rem; font-size: 1.0625rem; line-height: 1.7; color: var(--color-chestnut); }
+
+  .zed-wp-facts { margin: 0; display: grid; gap: 1.5rem; }
+  .zed-wp-fact dt {
+    margin-bottom: 0.5rem;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-rosewood);
+  }
+  .zed-wp-fact dd { margin: 0; line-height: 1.7; color: var(--color-charcoal); }
+  .zed-wp-fact--tip dd {
+    padding: 0.875rem 1.125rem;
+    border-radius: 12px;
+    background: var(--tone);
+    font-size: 0.9375rem;
+  }
+
+  .zed-wp-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+  .zed-wp-chips li {
+    padding: 0.375rem 0.875rem;
+    border: 1px solid rgba(88, 47, 14, 0.18);
+    border-radius: 999px;
+    font-size: 0.8125rem;
+  }
+  .zed-wp-moves { margin: 0; padding: 0; list-style: none; counter-reset: mv; display: grid; gap: 0.375rem; }
+  .zed-wp-moves li { counter-increment: mv; display: flex; gap: 0.75rem; }
+  .zed-wp-moves li::before { content: counter(mv, decimal-leading-zero); font-size: 0.75rem; padding-top: 0.2rem; color: var(--color-caramel); }
+
+  /* ─── 4. Harita ─────────────────────────────────────────────── */
+  .zed-wp-map { padding: clamp(4rem, 9vw, 7rem) 0; background: var(--color-blush-cream); }
+  .zed-wp-map__title { margin: 0 0 2.5rem; font-size: clamp(1.75rem, 3.6vw, 3rem); font-weight: 500; line-height: 1.15; }
+  .zed-wp-map__scroll { overflow-x: auto; }
+  .zed-wp-table { width: 100%; min-width: 40rem; border-collapse: collapse; }
+  .zed-wp-table th, .zed-wp-table td {
+    padding: 1.125rem 0.75rem;
+    text-align: center;
+    border-bottom: 1px solid rgba(88, 47, 14, 0.1);
+  }
+  .zed-wp-table thead th { font-size: 0.75rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-stone); }
+  .zed-wp-table tbody th { text-align: left; font-weight: 500; }
+  .zed-wp-table tbody th a { color: inherit; text-decoration: none; }
+  .zed-wp-table tbody th a:hover { color: var(--color-rosewood); }
+  .zed-wp-dot { display: inline-block; width: 0.875rem; height: 0.875rem; border-radius: 50%; vertical-align: middle; }
+  .zed-wp-dot--2 { background: var(--color-dark-walnut); }
+  .zed-wp-dot--1 { background: transparent; box-shadow: inset 0 0 0 1.5px var(--color-caramel); }
+  .zed-wp-dot--0 { width: 0.375rem; height: 0.375rem; background: rgba(88, 47, 14, 0.15); }
+  .zed-wp-map__legend { display: flex; gap: 1.5rem; margin: 1.25rem 0 0; font-size: 0.8125rem; color: var(--color-stone); }
+  .zed-wp-map__legend > span { display: inline-flex; align-items: center; gap: 0.5rem; }
+
+  /* ─── 5. Akış ───────────────────────────────────────────────── */
+  .zed-wp-flow { padding: clamp(5rem, 10vw, 8rem) 0; }
+  .zed-wp-flow__title { max-width: 40rem; margin: 0 0 3rem; font-size: clamp(1.75rem, 3.6vw, 3rem); font-weight: 500; line-height: 1.15; }
+  .zed-wp-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; margin: 0; padding: 0; list-style: none; }
+  .zed-wp-step {
+    padding: 2rem 1.75rem;
+    border-radius: var(--radius-media, 18px);
+    background: var(--color-soft-grey);
+  }
+  .zed-wp-step:nth-child(1) { background: var(--color-blush-cream); }
+  .zed-wp-step:nth-child(2) { background: var(--color-sage-cream); }
+  .zed-wp-step:nth-child(3) { background: var(--color-warm-beige); }
+  .zed-wp-step__month { margin: 0 0 2.5rem; font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-chestnut); }
+  .zed-wp-step__title { margin: 0 0 0.75rem; font-size: 1.5rem; font-weight: 500; }
+  .zed-wp-step__text { margin: 0; line-height: 1.7; color: var(--color-charcoal); }
+
+  /* ─── 6. Kapanış ────────────────────────────────────────────── */
+  .zed-wp-end {
+    padding: clamp(5rem, 11vw, 9rem) 0;
+    text-align: center;
+    /* Çizgili pembe zemin */
+    background: repeating-linear-gradient(90deg, #f6d9dc 0 22px, #fbeaec 22px 44px);
+    color: #582F0E;
+  }
+  .zed-wp-end__title { max-width: none; white-space: nowrap; margin: 0 auto 2.5rem; font-size: clamp(1.25rem, 4vw, 3.5rem); font-weight: 500; line-height: 1.1; color: #582F0E; }
+  .zed-wp-end__btn { color: #fbf3e6; background: #582F0E; border-color: #582F0E; }
+  .zed-wp-end__btn:hover { background: #e3a2aa; border-color: #e3a2aa; color: #582F0E; }
+  .zed-wp-end__note { max-width: 36rem; margin: 3rem auto 0; font-size: 0.8125rem; line-height: 1.7; color: rgba(88, 47, 14, 0.7); }
+
+  /* ─── Responsive ───────────────────────────────────────────── */
+  @media (max-width: 899px) {
+    .zed-wp-pillars, .zed-wp-steps { grid-template-columns: 1fr; }
+    .zed-wp-item { grid-template-columns: 1fr; }
+    .zed-wp-item:nth-of-type(even) .zed-wp-item__media { order: 0; }
+    .zed-wp-float { rotate: -4deg; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .zed-wp-hero__ring, .zed-wp-float__item, .zed-wp-item__media img { animation: none; }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  (function () {
+    var root = document.querySelector('[data-zed-world]');
+    if (!root) return;
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Bant: kendiliğinden sağdan sola akar, scroll ile hızlanır; sonsuz döngü
+    var track = root.querySelector('[data-wp-float]');
+    if (track && !reduce) {
+      var x = 0, push = 0, lastY = window.scrollY, last = 0, raf = 0, visible = true;
+      window.addEventListener('scroll', function () {
+        var y = window.scrollY; push += (y - lastY) * 0.8; lastY = y; go();
+      }, { passive: true });
+      function frame(t) {
+        raf = 0;
+        if (!visible) return;
+        var dt = last ? Math.min((t - last) / 1000, 0.05) : 0;
+        last = t;
+        var take = push * Math.min(1, dt * 6); push -= take;
+        x -= 40 * dt + take;
+        var half = track.scrollWidth / 2;
+        if (half > 0) { while (x <= -half) x += half; while (x > 0) x -= half; }
+        track.style.transform = 'translate3d(' + x.toFixed(1) + 'px,0,0)';
+        raf = requestAnimationFrame(frame);
+      }
+      function go() { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } }
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(function (e) { visible = e[0].isIntersecting; if (visible) go(); }).observe(track);
+      }
+      go();
+    }
+
+    // Ekipman görselleri mouse ile hafifçe 3B eğilir
+    if (!reduce && window.matchMedia('(hover: hover)').matches) {
+      root.querySelectorAll('.zed-wp-item__media').forEach(function (m) {
+        var img = m.querySelector('[data-wp-tilt]');
+        m.addEventListener('mousemove', function (e) {
+          var r = m.getBoundingClientRect();
+          var px = (e.clientX - r.left) / r.width - 0.5;
+          var py = (e.clientY - r.top) / r.height - 0.5;
+          img.style.transform = 'rotateY(' + (px * 22).toFixed(1) + 'deg) rotateX(' + (-py * 18).toFixed(1) + 'deg) scale(1.04)';
+        });
+        m.addEventListener('mouseleave', function () { img.style.transform = ''; });
+      });
+    }
+  })();
+{% endjavascript %}
+
